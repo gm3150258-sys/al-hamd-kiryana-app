@@ -1,0 +1,4010 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f5c43" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <meta name="description" content="الحمد کریانہ سٹور — آواز سے بول کر گروسری سٹور کا کمپیوٹرائزڈ بل بنائیں اور تھرمل پرنٹر سے پرنٹ کریں۔" />
+  <title>الحمد کریانہ سٹور — آسان پرچی بلنگ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f3f1eb;
+      --surface: #ffffff;
+      --surface-soft: #faf9f5;
+      --surface-tint: #edf5f1;
+      --paper: #fffef9;
+      --ink: #18231e;
+      --ink-muted: #56635d;
+      --ink-soft: #7b8882;
+      --border: #dfe4e0;
+      --border-strong: #c8d2cc;
+      --brand: #0f5c43;
+      --brand-hover: #0b4a36;
+      --brand-soft: #e4f1eb;
+      --brand-ink: #ffffff;
+      --accent: #c96f1d;
+      --accent-soft: #fdf1e4;
+      --danger: #b9382e;
+      --danger-soft: #fdeceb;
+      --success: #187a4e;
+      --success-soft: #e6f5ee;
+      --warning: #a66a07;
+      --warning-soft: #fef6e4;
+      --shadow-sm: 0 1px 2px rgba(24, 35, 30, 0.06);
+      --shadow-md: 0 8px 24px -6px rgba(24, 35, 30, 0.10), 0 2px 6px rgba(24, 35, 30, 0.05);
+      --shadow-lg: 0 20px 44px -14px rgba(15, 92, 67, 0.22);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --font-ur: 'IBM Plex Sans Arabic', 'Noto Naskh Arabic', 'Segoe UI', Tahoma, sans-serif;
+      --font-en: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --topbar-h: 64px;
+      --bottomnav-h: 68px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-ur);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    html[dir="ltr"] body {
+      font-family: var(--font-en);
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    /* Subtle tactile background texture */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      background-image: radial-gradient(rgba(15, 92, 67, 0.045) 1px, transparent 1px);
+      background-size: 22px 22px;
+      opacity: 0.55;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--topbar-h);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #137455, #0b4a36);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px -4px rgba(15, 92, 67, 0.45);
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .chip-btn:hover {
+      background: var(--surface-soft);
+      border-color: var(--brand);
+    }
+
+    .chip-btn.connected {
+      background: var(--success-soft);
+      border-color: #a7d9c0;
+      color: var(--success);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #9aa5a0;
+      flex-shrink: 0;
+    }
+
+    .status-dot.on {
+      background: #16a34a;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22);
+    }
+
+    /* Desktop Tabs */
+    .desktop-nav {
+      display: none;
+      gap: 4px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      transition: all 0.15s ease;
+      position: relative;
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover {
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    .nav-btn.active {
+      background: var(--surface);
+      color: var(--brand);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .badge-count {
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Main Workspace Shell */
+    .app-shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 16px 14px calc(var(--bottomnav-h) + 28px);
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+      animation: fadeUp 0.22s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Billing Layout */
+    .billing-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-pad {
+      padding: 16px;
+    }
+
+    /* Voice Command Hero */
+    .voice-hero {
+      background: linear-gradient(160deg, #105e44 0%, #0a4230 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 18px 16px 16px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .voice-hero::after {
+      content: "";
+      position: absolute;
+      inset-inline-end: -55px;
+      top: -55px;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.14), transparent 70%);
+      pointer-events: none;
+    }
+
+    .voice-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .mic-btn {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: var(--brand);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+      transition: transform 0.16s ease, background 0.2s ease, color 0.2s ease;
+      position: relative;
+    }
+
+    .mic-btn:hover {
+      transform: scale(1.04);
+    }
+
+    .mic-btn:active {
+      transform: scale(0.96);
+    }
+
+    .mic-btn.listening {
+      background: #e14b3e;
+      color: #ffffff;
+      animation: micPulse 1.4s ease-out infinite;
+    }
+
+    @keyframes micPulse {
+      0% { box-shadow: 0 0 0 0 rgba(225, 75, 62, 0.65), 0 10px 24px rgba(0,0,0,0.25); }
+      70% { box-shadow: 0 0 0 18px rgba(225, 75, 62, 0), 0 10px 24px rgba(0,0,0,0.25); }
+      100% { box-shadow: 0 0 0 0 rgba(225, 75, 62, 0), 0 10px 24px rgba(0,0,0,0.25); }
+    }
+
+    .voice-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .voice-heading {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin: 0 0 3px;
+    }
+
+    .voice-sub {
+      font-size: 0.84rem;
+      color: rgba(255, 255, 255, 0.84);
+      margin: 0;
+    }
+
+    .voice-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .voice-lang-select {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .voice-lang-select option {
+      color: var(--ink);
+      background: #fff;
+    }
+
+    /* Live transcript / manual command bar */
+    .voice-input-row {
+      margin-top: 14px;
+      display: flex;
+      gap: 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .voice-text-input {
+      flex: 1;
+      min-width: 0;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--ink);
+      padding: 0 13px;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .voice-text-input:focus {
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35);
+    }
+
+    .voice-add-btn {
+      height: 44px;
+      padding: 0 16px;
+      border-radius: 12px;
+      background: #f0a44b;
+      color: #1f170d;
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      transition: filter 0.15s ease, transform 0.12s ease;
+    }
+
+    .voice-add-btn:hover {
+      filter: brightness(1.05);
+    }
+
+    .voice-add-btn:active {
+      transform: scale(0.97);
+    }
+
+    .sample-chips {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 1;
+    }
+
+    .sample-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: rgba(255, 255, 255, 0.95);
+      font-size: 0.76rem;
+      transition: background 0.15s ease;
+    }
+
+    .sample-chip:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .live-banner {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.24);
+      font-size: 0.85rem;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .live-banner.show {
+      display: flex;
+    }
+
+    .wave {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .wave span {
+      width: 3px;
+      height: 6px;
+      background: #ffb4a9;
+      border-radius: 99px;
+      animation: waveBar 0.9s ease-in-out infinite;
+    }
+
+    .wave span:nth-child(2) { animation-delay: 0.15s; }
+    .wave span:nth-child(3) { animation-delay: 0.3s; }
+    .wave span:nth-child(4) { animation-delay: 0.45s; }
+
+    @keyframes waveBar {
+      0%, 100% { height: 4px; }
+      50% { height: 15px; }
+    }
+
+    /* Quick Add Shelf */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .quick-grid {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: thin;
+    }
+
+    .quick-item {
+      flex: 0 0 auto;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      min-width: 96px;
+      transition: all 0.15s ease;
+    }
+
+    .quick-item:hover {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+      transform: translateY(-1px);
+    }
+
+    .quick-item-name {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .quick-item-price {
+      font-size: 0.74rem;
+      color: var(--brand);
+      font-weight: 600;
+    }
+
+    /* Current Bill Items Table */
+    .bill-meta-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .input {
+      width: 100%;
+      height: 40px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(15, 92, 67, 0.12);
+    }
+
+    .label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bill-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px 10px;
+      padding: 10px 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      align-items: center;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .bill-row.flash {
+      animation: rowFlash 1s ease;
+    }
+
+    @keyframes rowFlash {
+      0% { background: #d6f3e4; border-color: var(--brand); }
+      100% { background: var(--surface-soft); border-color: var(--border); }
+    }
+
+    .bill-row-main {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .bill-row-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .row-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .row-name-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      font-weight: 600;
+      font-size: 0.94rem;
+      padding: 2px 4px;
+      border-radius: 6px;
+      outline: none;
+    }
+
+    .row-name-input:focus {
+      background: #fff;
+      box-shadow: inset 0 0 0 1px var(--brand);
+    }
+
+    .row-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mini-box {
+      display: inline-flex;
+      align-items: center;
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      height: 32px;
+      overflow: hidden;
+    }
+
+    .mini-box input {
+      width: 58px;
+      height: 100%;
+      border: none;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      outline: none;
+      background: transparent;
+    }
+
+    .mini-box input.rate-input {
+      width: 72px;
+    }
+
+    .mini-box select {
+      border: none;
+      background: var(--surface-soft);
+      height: 100%;
+      padding: 0 5px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      outline: none;
+      border-inline-start: 1px solid var(--border);
+    }
+
+    .qty-step {
+      width: 26px;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      color: var(--brand);
+      background: var(--surface-soft);
+    }
+
+    .qty-step:hover {
+      background: var(--brand-soft);
+    }
+
+    .times-x {
+      font-size: 0.78rem;
+      color: var(--ink-soft);
+      font-weight: 600;
+    }
+
+    .bill-row-side {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .row-total {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: var(--ink-muted);
+      transition: all 0.14s ease;
+    }
+
+    .icon-btn:hover {
+      background: #e9eeea;
+      color: var(--ink);
+    }
+
+    .icon-btn.danger:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--ink-muted);
+    }
+
+    .empty-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: var(--surface-tint);
+      color: var(--brand);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 10px;
+    }
+
+    /* Manual Add Row */
+    .manual-add {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-strong);
+      display: grid;
+      grid-template-columns: 1.8fr 0.8fr 0.9fr auto;
+      gap: 7px;
+      align-items: center;
+    }
+
+    /* Bill Summary Controls */
+    .summary-grid {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .pay-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      grid-column: 1 / -1;
+    }
+
+    .pay-pill {
+      flex: 1 1 auto;
+      min-width: 78px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      text-align: center;
+      transition: all 0.14s ease;
+    }
+
+    .pay-pill.active {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    .pay-pill.udhar.active {
+      background: var(--warning-soft);
+      border-color: #d9971f;
+      color: var(--warning);
+    }
+
+    .totals-box {
+      margin-top: 12px;
+      background: var(--surface-tint);
+      border: 1px solid #cfe0d7;
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .tot-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      padding: 2px 0;
+      color: var(--ink-muted);
+    }
+
+    .tot-line.grand {
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px dashed #a9c4b7;
+      font-size: 1.24rem;
+      font-weight: 700;
+      color: var(--brand);
+    }
+
+    .action-bar {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--brand);
+      color: #fff;
+      box-shadow: 0 4px 12px -3px rgba(15, 92, 67, 0.45);
+    }
+    .btn-primary:hover { background: var(--brand-hover); }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-accent:hover { filter: brightness(0.94); }
+
+    .btn-soft {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+    }
+    .btn-soft:hover { background: var(--surface-soft); border-color: var(--brand); }
+
+    .btn-whatsapp {
+      background: #16a34a;
+      color: #fff;
+    }
+    .btn-whatsapp:hover { background: #138a3e; }
+
+    .btn-danger-soft {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #f5c9c5;
+    }
+
+    .btn-sm {
+      height: 36px;
+      padding: 0 11px;
+      font-size: 0.82rem;
+      border-radius: 9px;
+    }
+
+    .btn-full {
+      grid-column: 1 / -1;
+    }
+
+    /* Thermal Receipt Paper Preview */
+    .receipt-panel {
+      position: sticky;
+      top: calc(var(--topbar-h) + 16px);
+    }
+
+    .paper-wrap {
+      background: #e9e6de;
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .receipt-paper {
+      width: 100%;
+      max-width: 310px;
+      background: var(--paper);
+      color: #111;
+      padding: 18px 14px 20px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.10);
+      font-size: 0.82rem;
+      line-height: 1.45;
+      position: relative;
+      /* Crisp serrated bottom edge */
+      clip-path: polygon(
+        0% 0%, 100% 0%, 100% calc(100% - 8px),
+        96% 100%, 92% calc(100% - 8px), 88% 100%, 84% calc(100% - 8px),
+        80% 100%, 76% calc(100% - 8px), 72% 100%, 68% calc(100% - 8px),
+        64% 100%, 60% calc(100% - 8px), 56% 100%, 52% calc(100% - 8px),
+        48% 100%, 44% calc(100% - 8px), 40% 100%, 36% calc(100% - 8px),
+        32% 100%, 28% calc(100% - 8px), 24% 100%, 20% calc(100% - 8px),
+        16% 100%, 12% calc(100% - 8px), 8% 100%, 4% calc(100% - 8px),
+        0% 100%
+      );
+    }
+
+    .receipt-paper.w80 {
+      max-width: 370px;
+    }
+
+    .rc-center { text-align: center; }
+    .rc-shop { font-size: 1.12rem; font-weight: 700; margin: 0 0 2px; }
+    .rc-meta { font-size: 0.74rem; color: #333; margin: 1px 0; }
+    .rc-contact {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 4px 6px;
+      font-size: 0.74rem;
+      color: #222;
+      margin: 2px 0;
+    }
+    .rc-wa-num {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-weight: 700;
+    }
+    .rc-wa-ico {
+      width: 13px;
+      height: 13px;
+      color: #16a34a;
+      flex-shrink: 0;
+      display: block;
+    }
+    .rc-divider { border-top: 1px dashed #333; margin: 8px 0; }
+    .rc-divider-double { border-top: 2px solid #111; margin: 8px 0; }
+    .rc-kv { display: flex; justify-content: space-between; font-size: 0.75rem; margin: 2px 0; }
+    .rc-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    .rc-table th {
+      text-align: start;
+      border-bottom: 1px dashed #333;
+      padding: 4px 0;
+      font-weight: 700;
+    }
+    .rc-table th:last-child, .rc-table td:last-child { text-align: end; }
+    .rc-table td { padding: 4px 0; vertical-align: top; }
+    .rc-grand {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.05rem;
+      font-weight: 700;
+      padding: 3px 0;
+    }
+    .rc-footer {
+      text-align: center;
+      font-size: 0.74rem;
+      margin-top: 8px;
+      color: #222;
+    }
+
+    .receipt-actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* KPI row in History */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 1.18rem;
+      font-weight: 700;
+      margin-top: 3px;
+      color: var(--ink);
+    }
+
+    .kpi-value.brand { color: var(--brand); }
+    .kpi-value.warning { color: var(--warning); }
+
+    /* Filters & Lists */
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    .toolbar .input {
+      flex: 1 1 200px;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .record-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .record-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .record-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .record-sub {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .pill.cash { background: var(--success-soft); color: var(--success); }
+    .pill.udhar { background: var(--warning-soft); color: var(--warning); }
+    .pill.digital { background: #e8f0fc; color: #2457a6; }
+
+    .record-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Catalog table */
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 10px;
+    }
+
+    .cat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cat-name { font-weight: 700; font-size: 0.94rem; }
+    .cat-meta { font-size: 0.76rem; color: var(--ink-muted); }
+    .cat-price { font-weight: 700; color: var(--brand); font-size: 0.98rem; }
+
+    /* Settings Grid */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-full { grid-column: 1 / -1; }
+
+    .printer-box {
+      background: var(--surface-tint);
+      border: 1px solid #c9ded3;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .note-box {
+      background: var(--accent-soft);
+      border: 1px solid #f0cfa9;
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.82rem;
+      color: #6b3b0f;
+      line-height: 1.55;
+    }
+
+    /* Mobile Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--bottomnav-h);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 45;
+      padding-bottom: env(safe-area-inset-bottom, 0);
+    }
+
+    .bnav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      position: relative;
+    }
+
+    .bnav-btn.active {
+      color: var(--brand);
+    }
+
+    .bnav-btn .badge-count {
+      position: absolute;
+      top: 7px;
+      inset-inline-end: 18%;
+      min-width: 17px;
+      height: 17px;
+      font-size: 0.65rem;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 26, 22, 0.5);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 80;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .modal-body {
+      padding: 16px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: calc(var(--bottomnav-h) + 16px);
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1a2822;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 95;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      max-width: 92vw;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+
+    .toast-undo {
+      color: #f6b668;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    /* Desktop Breakpoints */
+    @media (min-width: 940px) {
+      .desktop-nav { display: inline-flex; }
+      .bottom-nav { display: none; }
+      .app-shell { padding: 20px 20px 40px; }
+      .billing-grid { grid-template-columns: minmax(0, 1.35fr) 360px; }
+      .settings-grid { grid-template-columns: 1fr 1fr; }
+      .toast { bottom: 24px; }
+    }
+
+    @media (max-width: 600px) {
+      .brand-sub { display: none; }
+      .manual-add { grid-template-columns: 1fr 1fr; }
+      .manual-add .m-name { grid-column: 1 / -1; }
+      .manual-add .m-btn { grid-column: 1 / -1; }
+      .kpi-row { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .hide-xs { display: none; }
+    }
+
+    /* Thermal Print Styles */
+    #print-area { display: none; }
+
+    @media print {
+      @page { margin: 0; size: 58mm auto; }
+      body { background: #fff !important; }
+      body::before, .topbar, .app-shell, .bottom-nav, .modal-backdrop, .toast {
+        display: none !important;
+      }
+      #print-area {
+        display: block !important;
+        width: 58mm;
+        margin: 0;
+        padding: 2mm 3mm;
+        color: #000;
+        background: #fff;
+      }
+      #print-area.w80 {
+        width: 80mm;
+      }
+      #print-area .receipt-paper {
+        box-shadow: none !important;
+        clip-path: none !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+        background: #fff !important;
+      }
+      #print-area .rc-wa-ico {
+        color: #000 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/>
+          <path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1 class="brand-title" id="hdr-title">آسان پرچی</h1>
+        <div class="brand-sub" id="hdr-sub">گروسری وائس بلنگ و تھرمل پرنٹر</div>
+      </div>
+    </div>
+
+    <nav class="desktop-nav" aria-label="Main navigation">
+      <button class="nav-btn active" data-tab="billing">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+        <span data-i18n="nav_billing">بل بنائیں</span>
+      </button>
+      <button class="nav-btn" data-tab="held">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="10" x2="10" y1="15" y2="9"/><line x1="14" x2="14" y1="15" y2="9"/></svg>
+        <span data-i18n="nav_held">ہولڈ بل</span>
+        <span class="badge-count" id="held-badge-desk" style="display:none">0</span>
+      </button>
+      <button class="nav-btn" data-tab="history">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+        <span data-i18n="nav_history">کھاتہ / بل</span>
+      </button>
+      <button class="nav-btn" data-tab="catalog">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+        <span data-i18n="nav_catalog">ریٹ لسٹ</span>
+      </button>
+      <button class="nav-btn" data-tab="settings">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span data-i18n="nav_settings">پرنٹر و سیٹنگز</span>
+      </button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button class="chip-btn" id="bt-status-btn" title="Bluetooth Printer">
+        <span class="status-dot" id="bt-dot"></span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>
+        <span class="hide-xs" id="bt-btn-label">پرنٹر جوڑیں</span>
+      </button>
+      <button class="chip-btn" id="lang-toggle" title="Switch Language">EN</button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- BILLING VIEW -->
+    <section class="view active" id="view-billing">
+      <div class="billing-grid">
+        <div style="display:flex; flex-direction:column; gap:14px; min-width:0;">
+          <!-- Voice Hero -->
+          <div class="voice-hero">
+            <div class="voice-top">
+              <button class="mic-btn" id="mic-btn" aria-label="Voice Billing Mic">
+                <svg id="mic-icon" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                  <line x1="12" x2="12" y1="19" y2="22"/>
+                </svg>
+              </button>
+              <div class="voice-info">
+                <h2 class="voice-heading" data-i18n="voice_title">بول کر سامان درج کریں</h2>
+                <p class="voice-sub" id="voice-status-text" data-i18n="voice_hint">مائیک دبائیں اور کہیں: "2 کلو چینی 160، 1 لیٹر دودھ، آدھا کلو دال مونگ"</p>
+                <div class="voice-controls">
+                  <select class="voice-lang-select" id="voice-lang">
+                    <option value="ur-PK">اردو (ur-PK)</option>
+                    <option value="en-PK">English / Roman (en-PK)</option>
+                    <option value="hi-IN">Urdu/Hindi Mix (hi-IN)</option>
+                    <option value="en-US">English (en-US)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="live-banner" id="live-banner">
+              <div class="wave"><span></span><span></span><span></span><span></span></div>
+              <span id="live-transcript">...</span>
+            </div>
+
+            <form class="voice-input-row" id="voice-text-form">
+              <input type="text" class="voice-text-input" id="voice-text-input" data-i18n-ph="voice_input_ph" placeholder="یہاں بول کر یا لکھ کر شامل کریں: 2 kilo cheeni 150, 1 dzn ande" />
+              <button type="submit" class="voice-add-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span data-i18n="btn_parse">شامل کریں</span>
+              </button>
+            </form>
+
+            <div class="sample-chips" id="sample-chips">
+              <button type="button" class="sample-chip" data-sample="2 کلو چینی 155، 1 لیٹر دودھ 220، آدھا کلو دال مونگ">2 کلو چینی + دودھ + دال</button>
+              <button type="button" class="sample-chip" data-sample="10 kilo atta, 2 packet chai patti, 1 dozen ande 360">آٹا + چائے + انڈے</button>
+              <button type="button" class="sample-chip" data-sample="3 عدد صابن 120 اور 1 بوتل تیل 560">3 صابن + تیل</button>
+              <button type="button" class="sample-chip" data-sample="200 روپے کی چینی">200 روپے کی چینی</button>
+            </div>
+          </div>
+
+          <!-- Quick Tap Items -->
+          <div class="card card-pad">
+            <div class="section-head">
+              <h3 class="section-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span data-i18n="quick_title">فوری آئٹمز (ایک کلک میں شامل)</span>
+              </h3>
+              <button class="btn-sm" style="color:var(--brand); font-weight:700;" onclick="switchTab('catalog')" data-i18n="btn_edit_rates">ریٹ بدلیں</button>
+            </div>
+            <div class="quick-grid" id="quick-grid"></div>
+          </div>
+
+          <!-- Current Draft Bill -->
+          <div class="card card-pad">
+            <div class="section-head">
+              <h3 class="section-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span id="draft-title">موجودہ بل</span>
+              </h3>
+              <span class="pill cash mono" id="draft-bill-no">#1001</span>
+            </div>
+
+            <div class="bill-meta-bar">
+              <input type="text" class="input" id="cust-name" data-i18n-ph="cust_name_ph" placeholder="گاہک کا نام (اختیاری)" />
+              <input type="tel" class="input mono" id="cust-phone" data-i18n-ph="cust_phone_ph" placeholder="فون / واٹس ایپ (03xx...)" />
+            </div>
+
+            <div class="items-list" id="bill-items-list"></div>
+
+            <!-- Manual Single Item Add -->
+            <form class="manual-add" id="manual-add-form">
+              <input type="text" class="input m-name" id="m-name" data-i18n-ph="manual_name_ph" placeholder="آئٹم کا نام لکھیں..." />
+              <input type="number" step="0.01" min="0" class="input mono" id="m-qty" value="1" placeholder="تعداد" />
+              <input type="number" step="1" min="0" class="input mono" id="m-rate" placeholder="ریٹ (Rs)" />
+              <button type="submit" class="btn btn-soft m-btn" style="height:40px; padding:0 12px;" data-i18n="btn_add">+ شامل</button>
+            </form>
+
+            <!-- Summary Controls -->
+            <div class="summary-grid">
+              <div class="pay-pills" id="pay-pills">
+                <button type="button" class="pay-pill active" data-pay="cash" data-i18n="pay_cash">نقد (Cash)</button>
+                <button type="button" class="pay-pill udhar" data-pay="udhar" data-i18n="pay_udhar">ادھار (Udhar)</button>
+                <button type="button" class="pay-pill" data-pay="easypaisa">EasyPaisa</button>
+                <button type="button" class="pay-pill" data-pay="jazzcash">JazzCash</button>
+              </div>
+              <div>
+                <label class="label" for="discount-input" data-i18n="lbl_discount">رعایت / ڈسکاؤنٹ (Rs)</label>
+                <input type="number" min="0" step="1" class="input mono" id="discount-input" value="0" />
+              </div>
+              <div>
+                <label class="label" for="received-input" data-i18n="lbl_received">وصول شدہ رقم (Rs)</label>
+                <input type="number" min="0" step="1" class="input mono" id="received-input" placeholder="0" />
+              </div>
+            </div>
+
+            <div class="totals-box">
+              <div class="tot-line">
+                <span data-i18n="lbl_items_count">کل اشیاء</span>
+                <span class="mono" id="sum-count">0</span>
+              </div>
+              <div class="tot-line">
+                <span data-i18n="lbl_subtotal">ذیلی ٹوٹل</span>
+                <span class="mono" id="sum-sub">Rs 0</span>
+              </div>
+              <div class="tot-line" id="row-disc" style="display:none">
+                <span data-i18n="lbl_discount">رعایت</span>
+                <span class="mono" id="sum-disc">- Rs 0</span>
+              </div>
+              <div class="tot-line grand">
+                <span data-i18n="lbl_grand_total">کل بل</span>
+                <span class="mono" id="sum-grand">Rs 0</span>
+              </div>
+              <div class="tot-line" id="row-change" style="display:none; color:var(--accent); font-weight:700;">
+                <span id="lbl-change-text">بقایا واپسی</span>
+                <span class="mono" id="sum-change">Rs 0</span>
+              </div>
+            </div>
+
+            <div class="action-bar">
+              <button type="button" class="btn btn-primary btn-full" id="btn-save-print">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                <span data-i18n="btn_save_print">بل محفوظ اور پرنٹ کریں</span>
+              </button>
+              <button type="button" class="btn btn-accent" id="btn-hold">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="10" y1="15" x2="10" y2="9"/><line x1="14" y1="15" x2="14" y2="9"/></svg>
+                <span data-i18n="btn_hold">ہولڈ کریں</span>
+              </button>
+              <button type="button" class="btn btn-soft" id="btn-save-only">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
+                <span data-i18n="btn_save_only">صرف محفوظ</span>
+              </button>
+              <button type="button" class="btn btn-whatsapp" id="btn-whatsapp">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                <span data-i18n="btn_wa">واٹس ایپ</span>
+              </button>
+              <button type="button" class="btn btn-danger-soft" id="btn-clear">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                <span data-i18n="btn_new_bill">نیا بل</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sticky Thermal Receipt Preview -->
+        <aside class="receipt-panel">
+          <div class="paper-wrap">
+            <div style="width:100%; display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:0.8rem; font-weight:700; color:var(--ink-muted);" data-i18n="rc_preview_title">تھرمل رسید پری ویو</span>
+              <span class="mono" style="font-size:0.75rem; color:var(--ink-muted);" id="rc-width-badge">58mm</span>
+            </div>
+
+            <div class="receipt-paper" id="receipt-preview"></div>
+
+            <div class="receipt-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-bt-print-now">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>
+                <span data-i18n="btn_bt_print">بلیو ٹوتھ پرنٹ</span>
+              </button>
+              <button type="button" class="btn btn-soft btn-sm" id="btn-sys-print">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                <span data-i18n="btn_pdf_print">PDF / پرنٹ</span>
+              </button>
+              <button type="button" class="btn btn-soft btn-sm" id="btn-download-png" data-i18n="btn_dl_img">تصویر (PNG)</button>
+              <button type="button" class="btn btn-soft btn-sm" id="btn-rawbt" data-i18n="btn_rawbt">RawBT پرنٹ</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- HELD BILLS VIEW -->
+    <section class="view" id="view-held">
+      <div class="section-head">
+        <h2 class="section-title" style="font-size:1.15rem;" data-i18n="held_title">ہولڈ کیے گئے بل</h2>
+      </div>
+      <div class="list-stack" id="held-list"></div>
+    </section>
+
+    <!-- HISTORY / KHATA VIEW -->
+    <section class="view" id="view-history">
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-label" data-i18n="kpi_today_sales">آج کی کل فروخت</div>
+          <div class="kpi-value brand mono" id="kpi-sales">Rs 0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" data-i18n="kpi_today_bills">آج کے کل بل</div>
+          <div class="kpi-value mono" id="kpi-bills">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" data-i18n="kpi_total_udhar">کل بقایا ادھار</div>
+          <div class="kpi-value warning mono" id="kpi-udhar">Rs 0</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input type="search" class="input" id="history-search" data-i18n-ph="hist_search_ph" placeholder="بل نمبر، گاہک یا آئٹم تلاش کریں..." />
+        <div class="filter-pills" id="hist-filters">
+          <button type="button" class="pay-pill active" data-filter="all" data-i18n="flt_all">سب</button>
+          <button type="button" class="pay-pill" data-filter="cash" data-i18n="pay_cash">نقد</button>
+          <button type="button" class="pay-pill udhar" data-filter="udhar" data-i18n="pay_udhar">ادھار</button>
+          <button type="button" class="pay-pill" data-filter="digital" data-i18n="flt_digital">آن لائن</button>
+        </div>
+      </div>
+
+      <div class="list-stack" id="history-list"></div>
+    </section>
+
+    <!-- CATALOG / RATE LIST VIEW -->
+    <section class="view" id="view-catalog">
+      <div class="toolbar">
+        <input type="search" class="input" id="cat-search" data-i18n-ph="cat_search_ph" placeholder="آئٹم تلاش کریں (چینی، آٹا، cheeni...)" />
+        <button type="button" class="btn btn-primary btn-sm" id="btn-open-add-cat" data-i18n="btn_add_item">+ نیا آئٹم</button>
+      </div>
+      <div class="catalog-grid" id="catalog-grid"></div>
+    </section>
+
+    <!-- SETTINGS & PRINTER VIEW -->
+    <section class="view" id="view-settings">
+      <div class="settings-grid">
+        <!-- Store Info -->
+        <div class="card card-pad">
+          <h3 class="section-title" style="margin-bottom:12px;" data-i18n="set_store_title">دکان کی معلومات</h3>
+          <div class="form-grid">
+            <div class="form-full">
+              <label class="label" for="s-shop-ur" data-i18n="set_shop_ur">دکان کا نام (اردو)</label>
+              <input class="input" id="s-shop-ur" />
+            </div>
+            <div class="form-full">
+              <label class="label" for="s-shop-en" data-i18n="set_shop_en">Shop Name (English)</label>
+              <input class="input" id="s-shop-en" dir="ltr" />
+            </div>
+            <div class="form-full">
+              <label class="label" for="s-phone" data-i18n="set_phone">رابطہ 1 (نام و فون نمبر)</label>
+              <input class="input" id="s-phone" />
+            </div>
+            <div class="form-full">
+              <label class="label" for="s-phone2" data-i18n="set_phone2">رابطہ 2 (نام و فون نمبر)</label>
+              <input class="input" id="s-phone2" />
+            </div>
+            <div>
+              <label class="label" for="s-currency" data-i18n="set_currency">کرنسی نشان</label>
+              <input class="input mono" id="s-currency" />
+            </div>
+            <div class="form-full">
+              <label class="label" for="s-address" data-i18n="set_address">پتہ</label>
+              <input class="input" id="s-address" />
+            </div>
+            <div class="form-full">
+              <label class="label" for="s-footer" data-i18n="set_footer">رسید کے نیچے پیغام</label>
+              <input class="input" id="s-footer" />
+            </div>
+            <div class="form-full">
+              <button type="button" class="btn btn-primary" style="width:100%;" id="btn-save-settings" data-i18n="btn_save_settings">سیٹنگز محفوظ کریں</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bluetooth Thermal Printer -->
+        <div class="card card-pad" style="display:flex; flex-direction:column; gap:12px;">
+          <h3 class="section-title" data-i18n="set_printer_title">بلیو ٹوتھ تھرمل پرنٹر سیٹ اپ</h3>
+
+          <div class="printer-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div>
+                <div style="font-weight:700; font-size:0.95rem;" id="printer-state-title">پرنٹر منسلک نہیں</div>
+                <div style="font-size:0.78rem; color:var(--ink-muted);" id="printer-device-name">58mm / 80mm BLE ESC/POS Thermal Printer</div>
+              </div>
+              <span class="status-dot" id="bt-dot-2" style="width:12px; height:12px;"></span>
+            </div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-connect-bt" style="flex:1;" data-i18n="btn_connect_bt">بلیو ٹوتھ پرنٹر جوڑیں</button>
+              <button type="button" class="btn btn-soft btn-sm" id="btn-test-print" data-i18n="btn_test_print">ٹیسٹ پرنٹ</button>
+              <button type="button" class="btn btn-danger-soft btn-sm" id="btn-disconnect-bt" style="display:none;" data-i18n="btn_disconnect">الگ کریں</button>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div>
+              <label class="label" for="s-paper-width" data-i18n="set_paper_w">پیپر سائز</label>
+              <select class="input" id="s-paper-width">
+                <option value="58">58mm (معیاری پاکٹ پرنٹر)</option>
+                <option value="80">80mm (کاؤنٹر پرنٹر)</option>
+              </select>
+            </div>
+            <div>
+              <label class="label" for="s-print-mode" data-i18n="set_print_mode">پرنٹ موڈ</label>
+              <select class="input" id="s-print-mode">
+                <option value="raster">تصویری (اردو صاف پرنٹ)</option>
+                <option value="text">ٹیکسٹ (صرف انگلش تیز)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="note-box" data-i18n="printer_tip">
+            <strong>اہم مشورہ:</strong> Google Chrome (Android یا Desktop) پر Web Bluetooth کے ذریعے BLE تھرمل پرنٹر براہِ راست جڑتا ہے۔ اردو صاف پرنٹ کرنے کے لیے "تصویری موڈ" منتخب رکھیں۔ اگر آپ کا پرنٹر Classic Bluetooth (SPP) ہے تو "RawBT پرنٹ" یا "PDF / پرنٹ" بٹن استعمال کریں۔
+          </div>
+
+          <div style="border-top:1px solid var(--border); padding-top:12px;">
+            <h4 style="margin:0 0 8px; font-size:0.88rem;" data-i18n="set_backup_title">ڈیٹا بیک اپ (محفوظ کاپی)</h4>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-soft btn-sm" id="btn-export-json" data-i18n="btn_export">بیک اپ ڈاؤن لوڈ</button>
+              <label class="btn btn-soft btn-sm" style="cursor:pointer;">
+                <span data-i18n="btn_import">بیک اپ بحال کریں</span>
+                <input type="file" id="import-file" accept=".json" style="display:none;" />
+              </label>
+              <button type="button" class="btn btn-danger-soft btn-sm" id="btn-reset-demo" data-i18n="btn_reset_rates">ریٹ لسٹ ری سیٹ</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <button class="bnav-btn active" data-tab="billing">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+      <span data-i18n="nav_billing">بل بنائیں</span>
+    </button>
+    <button class="bnav-btn" data-tab="held">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="10" x2="10" y1="15" y2="9"/><line x1="14" x2="14" y1="15" y2="9"/></svg>
+      <span data-i18n="nav_held">ہولڈ</span>
+      <span class="badge-count" id="held-badge-mob" style="display:none">0</span>
+    </button>
+    <button class="bnav-btn" data-tab="history">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+      <span data-i18n="nav_history">کھاتہ</span>
+    </button>
+    <button class="bnav-btn" data-tab="catalog">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+      <span data-i18n="nav_catalog">ریٹ لسٹ</span>
+    </button>
+    <button class="bnav-btn" data-tab="settings">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>
+      <span data-i18n="nav_settings_short">پرنٹر</span>
+    </button>
+  </nav>
+
+  <!-- Catalog Item Modal -->
+  <div class="modal-backdrop" id="cat-modal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title" id="cat-modal-title">نیا آئٹم شامل کریں</h3>
+        <button class="icon-btn" onclick="closeModal('cat-modal')">✕</button>
+      </div>
+      <form class="modal-body" id="cat-form">
+        <input type="hidden" id="c-id" />
+        <div class="form-grid">
+          <div class="form-full">
+            <label class="label" for="c-name-ur">نام (اردو)</label>
+            <input class="input" id="c-name-ur" required placeholder="مثال: چینی" />
+          </div>
+          <div class="form-full">
+            <label class="label" for="c-name-en">Name (English)</label>
+            <input class="input" id="c-name-en" dir="ltr" required placeholder="e.g. Sugar" />
+          </div>
+          <div>
+            <label class="label" for="c-price">ریٹ (Rs)</label>
+            <input type="number" step="1" min="0" class="input mono" id="c-price" required placeholder="155" />
+          </div>
+          <div>
+            <label class="label" for="c-unit">یونٹ</label>
+            <select class="input" id="c-unit">
+              <option value="kg">کلو (kg)</option>
+              <option value="g">گرام (g)</option>
+              <option value="L">لیٹر (L)</option>
+              <option value="pkt">پیکٹ (pkt)</option>
+              <option value="pcs">عدد (pcs)</option>
+              <option value="dzn">درجن (dzn)</option>
+              <option value="btl">بوتل (btl)</option>
+              <option value="box">ڈبہ (box)</option>
+              <option value="bag">تھیلا (bag)</option>
+            </select>
+          </div>
+          <div class="form-full">
+            <label class="label" for="c-aliases">آواز کے متبادل الفاظ (کوما سے الگ)</label>
+            <input class="input" id="c-aliases" placeholder="cheeni, chini, sugar, چینی" />
+          </div>
+          <div class="form-full" style="display:flex; gap:8px; margin-top:4px;">
+            <button type="submit" class="btn btn-primary" style="flex:1;">محفوظ کریں</button>
+            <button type="button" class="btn btn-danger-soft" id="c-delete-btn" style="display:none;">حذف</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- History Receipt View Modal -->
+  <div class="modal-backdrop" id="receipt-modal">
+    <div class="modal" style="max-width:390px;">
+      <div class="modal-head">
+        <h3 class="modal-title" id="rm-title">بل رسید</h3>
+        <button class="icon-btn" onclick="closeModal('receipt-modal')">✕</button>
+      </div>
+      <div class="modal-body" style="background:#e9e6de; display:flex; flex-direction:column; align-items:center; gap:12px;">
+        <div class="receipt-paper" id="rm-paper"></div>
+        <div style="width:100%; display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" class="btn btn-primary btn-sm" id="rm-bt-print">بلیو ٹوتھ پرنٹ</button>
+          <button type="button" class="btn btn-soft btn-sm" id="rm-sys-print">PDF / پرنٹ</button>
+          <button type="button" class="btn btn-whatsapp btn-sm" id="rm-wa">واٹس ایپ</button>
+          <button type="button" class="btn btn-soft btn-sm" id="rm-png">تصویر (PNG)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Print Area for Browser / System Thermal Print -->
+  <div id="print-area"></div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast">
+    <span id="toast-msg"></span>
+    <button class="toast-undo" id="toast-undo" style="display:none;">واپس کریں</button>
+  </div>
+
+  <script>
+    /* =========================================================
+       1. I18N STRINGS (URDU / ENGLISH)
+       ========================================================= */
+    const I18N = {
+      ur: {
+        nav_billing: "بل بنائیں",
+        nav_held: "ہولڈ بل",
+        nav_history: "کھاتہ / بل",
+        nav_catalog: "ریٹ لسٹ",
+        nav_settings: "پرنٹر و سیٹنگز",
+        nav_settings_short: "پرنٹر",
+        hdr_sub: "انار کلی بازار، کروڑ لعل عیسن، لیہ",
+        voice_title: "بول کر سامان درج کریں",
+        voice_hint: 'مائیک دبائیں اور کہیں: "2 کلو چینی 155، 1 لیٹر دودھ، آدھا کلو دال مونگ"',
+        voice_listening: "سن رہا ہے... سامان بولیں (روکنے کے لیے دوبارہ دبائیں)",
+        voice_unsupported: "یہ براؤزر مائیک آواز کو سپورٹ نہیں کرتا، نیچے لکھ کر شامل کریں یا Chrome استعمال کریں",
+        voice_input_ph: "یہاں بول کر یا لکھ کر شامل کریں: 2 kilo cheeni 150, 1 dzn ande",
+        btn_parse: "شامل کریں",
+        quick_title: "فوری آئٹمز (ایک کلک میں شامل)",
+        btn_edit_rates: "ریٹ بدلیں",
+        draft_title: "موجودہ بل",
+        cust_name_ph: "گاہک کا نام (اختیاری)",
+        cust_phone_ph: "فون / واٹس ایپ (03xx...)",
+        manual_name_ph: "آئٹم کا نام لکھیں...",
+        btn_add: "+ شامل",
+        pay_cash: "نقد (Cash)",
+        pay_udhar: "ادھار (Udhar)",
+        lbl_discount: "رعایت / ڈسکاؤنٹ (Rs)",
+        lbl_received: "وصول شدہ رقم (Rs)",
+        lbl_items_count: "کل اشیاء",
+        lbl_subtotal: "ذیلی ٹوٹل",
+        lbl_grand_total: "کل بل",
+        lbl_change: "بقایا واپسی",
+        lbl_balance: "بقایا رقم",
+        btn_save_print: "بل محفوظ اور پرنٹ کریں",
+        btn_hold: "ہولڈ کریں",
+        btn_save_only: "صرف محفوظ",
+        btn_wa: "واٹس ایپ",
+        btn_new_bill: "نیا بل",
+        rc_preview_title: "تھرمل رسید پری ویو",
+        btn_bt_print: "بلیو ٹوتھ پرنٹ",
+        btn_pdf_print: "USB / کیبل پرنٹ",
+        btn_dl_img: "تصویر (PNG)",
+        btn_rawbt: "RawBT (USB/BT)",
+        held_title: "ہولڈ کیے گئے بل",
+        kpi_today_sales: "آج کی کل فروخت",
+        kpi_today_bills: "آج کے کل بل",
+        kpi_total_udhar: "کل بقایا ادھار",
+        hist_search_ph: "بل نمبر، گاہک یا آئٹم تلاش کریں...",
+        flt_all: "سب",
+        flt_digital: "آن لائن",
+        cat_search_ph: "آئٹم تلاش کریں (چینی، آٹا، cheeni...)",
+        btn_add_item: "+ نیا آئٹم",
+        set_store_title: "دکان کی معلومات",
+        set_shop_ur: "دکان کا نام (اردو)",
+        set_shop_en: "Shop Name (English)",
+        set_phone: "رابطہ 1 (نام و فون نمبر)",
+        set_phone2: "رابطہ 2 (نام و فون نمبر)",
+        set_currency: "کرنسی نشان",
+        set_address: "پتہ",
+        set_footer: "رسید کے نیچے پیغام",
+        btn_save_settings: "سیٹنگز محفوظ کریں",
+        set_printer_title: "تھرمل پرنٹر سیٹ اپ (USB کیبل / Wi-Fi / بلیو ٹوتھ)",
+        btn_connect_bt: "بلیو ٹوتھ پرنٹر جوڑیں",
+        btn_test_print: "ٹیسٹ پرنٹ",
+        btn_disconnect: "الگ کریں",
+        set_paper_w: "پیپر سائز",
+        set_print_mode: "پرنٹ موڈ",
+        printer_tip: "<strong>بغیر بلیو ٹوتھ پرنٹ کرنے کے طریقے:</strong><br>• <strong>کمپیوٹر / لیپ ٹاپ (USB کیبل یا Wi-Fi پرنٹر):</strong> بس <em>\"USB / کیبل پرنٹ\"</em> دبائیں اور اپنا پرنٹر منتخب کر لیں — کوئی بلیو ٹوتھ درکار نہیں!<br>• <strong>موبائل فون + USB پرنٹر:</strong> سستا <em>USB OTG کنیکٹر</em> لگا کر فری <em>RawBT</em> ایپ سے <em>\"RawBT (USB/BT)\"</em> دبائیں۔<br>• <strong>بلیو ٹوتھ پرنٹر:</strong> Google Chrome پر <em>\"بلیو ٹوتھ پرنٹر جوڑیں\"</em> دبائیں (اردو صاف پرنٹ کے لیے تصویری موڈ رکھیں)۔",
+        set_backup_title: "ڈیٹا بیک اپ (محفوظ کاپی)",
+        btn_export: "بیک اپ ڈاؤن لوڈ",
+        btn_import: "بیک اپ بحال کریں",
+        btn_reset_rates: "ریٹ لسٹ ری سیٹ",
+        bt_connect_short: "پرنٹر جوڑیں",
+        bt_connected_short: "منسلک",
+        empty_bill_title: "بل ابھی خالی ہے",
+        empty_bill_sub: "اوپر مائیک دبا کر بولیں یا فوری آئٹمز پر کلک کریں",
+        empty_held: "کوئی ہولڈ بل موجود نہیں",
+        empty_hist: "کوئی بل نہیں ملا",
+        undo: "واپس کریں"
+      },
+      en: {
+        nav_billing: "New Bill",
+        nav_held: "Held",
+        nav_history: "Khata / Bills",
+        nav_catalog: "Rate List",
+        nav_settings: "Printer & Settings",
+        nav_settings_short: "Printer",
+        hdr_sub: "Anarkali Bazar, Karor Lal Esan, Layyah",
+        voice_title: "Speak Items to Create Bill",
+        voice_hint: 'Tap mic & say: "2 kilo cheeni 155, 1 liter doodh, aadha kilo daal moong"',
+        voice_listening: "Listening... speak items (tap again to stop)",
+        voice_unsupported: "Voice mic is not supported in this browser — type below or use Google Chrome",
+        voice_input_ph: "Speak or type here: 2 kilo cheeni 150, 1 dzn ande",
+        btn_parse: "Add Items",
+        quick_title: "Quick-Add Items (One Tap)",
+        btn_edit_rates: "Edit Rates",
+        draft_title: "Current Bill",
+        cust_name_ph: "Customer name (optional)",
+        cust_phone_ph: "Phone / WhatsApp (03xx...)",
+        manual_name_ph: "Type item name...",
+        btn_add: "+ Add",
+        pay_cash: "Cash",
+        pay_udhar: "Udhar",
+        lbl_discount: "Discount (Rs)",
+        lbl_received: "Cash Received (Rs)",
+        lbl_items_count: "Total Items",
+        lbl_subtotal: "Subtotal",
+        lbl_grand_total: "Grand Total",
+        lbl_change: "Change to Return",
+        lbl_balance: "Balance Due",
+        btn_save_print: "Save & Print Bill",
+        btn_hold: "Hold Bill",
+        btn_save_only: "Save Only",
+        btn_wa: "WhatsApp",
+        btn_new_bill: "New Bill",
+        rc_preview_title: "Thermal Receipt Preview",
+        btn_bt_print: "Bluetooth Print",
+        btn_pdf_print: "USB / Cable Print",
+        btn_dl_img: "Image (PNG)",
+        btn_rawbt: "RawBT (USB/BT)",
+        held_title: "Held / Parked Bills",
+        kpi_today_sales: "Today's Sales",
+        kpi_today_bills: "Today's Bills",
+        kpi_total_udhar: "Total Udhar Due",
+        hist_search_ph: "Search bill #, customer or item...",
+        flt_all: "All",
+        flt_digital: "Online",
+        cat_search_ph: "Search items (sugar, flour, cheeni...)",
+        btn_add_item: "+ New Item",
+        set_store_title: "Store Details",
+        set_shop_ur: "Shop Name (Urdu)",
+        set_shop_en: "Shop Name (English)",
+        set_phone: "Contact 1 (Name & Phone)",
+        set_phone2: "Contact 2 (Name & Phone)",
+        set_currency: "Currency Symbol",
+        set_address: "Address",
+        set_footer: "Receipt Footer Note",
+        btn_save_settings: "Save Settings",
+        set_printer_title: "Thermal Printer Setup (USB / Wi-Fi / Bluetooth)",
+        btn_connect_bt: "Connect Bluetooth Printer",
+        btn_test_print: "Test Print",
+        btn_disconnect: "Disconnect",
+        set_paper_w: "Paper Size",
+        set_print_mode: "Print Mode",
+        printer_tip: "<strong>Printing WITHOUT Bluetooth:</strong><br>• <strong>PC / Laptop (USB cable or Wi-Fi printer):</strong> Just click <em>\"USB / Cable Print\"</em> and choose your printer — no Bluetooth needed!<br>• <strong>Android Phone + USB Printer:</strong> Connect with a cheap <em>USB OTG cable</em> and use <em>\"RawBT (USB/BT)\"</em> with the free RawBT app.<br>• <strong>Bluetooth Printer:</strong> Use Google Chrome and click <em>\"Connect Bluetooth Printer\"</em> (keep Image Mode for crisp Urdu).",
+        set_backup_title: "Data Backup",
+        btn_export: "Download Backup",
+        btn_import: "Restore Backup",
+        btn_reset_rates: "Reset Rate List",
+        bt_connect_short: "Connect Printer",
+        bt_connected_short: "Connected",
+        empty_bill_title: "Bill is empty",
+        empty_bill_sub: "Tap the mic above and speak items, or tap a quick item",
+        empty_held: "No held bills",
+        empty_hist: "No bills found",
+        undo: "Undo"
+      }
+    };
+
+    const UNIT_LABELS = {
+      kg: { ur: "کلو", en: "kg" },
+      g: { ur: "گرام", en: "g" },
+      L: { ur: "لیٹر", en: "L" },
+      ml: { ur: "ملی", en: "ml" },
+      pkt: { ur: "پیکٹ", en: "pkt" },
+      pcs: { ur: "عدد", en: "pcs" },
+      dzn: { ur: "درجن", en: "dzn" },
+      btl: { ur: "بوتل", en: "btl" },
+      box: { ur: "ڈبہ", en: "box" },
+      bag: { ur: "تھیلا", en: "bag" }
+    };
+
+    /* =========================================================
+       2. DEFAULT PAKISTANI GROCERY CATALOG (Editable PKR Rates)
+       ========================================================= */
+    const DEFAULT_CATALOG = [
+      { id: "c1", ur: "چینی", en: "Sugar", price: 155, unit: "kg", quick: true, aliases: ["چینی", "cheeni", "chini", "sugar"] },
+      { id: "c2", ur: "آٹا", en: "Flour (Atta)", price: 105, unit: "kg", quick: true, aliases: ["آٹا", "اٹا", "atta", "aata", "flour", "chakki atta"] },
+      { id: "c3", ur: "گھی", en: "Banaspati Ghee", price: 540, unit: "kg", quick: true, aliases: ["گھی", "ghee", "banaspati", "dalda"] },
+      { id: "c4", ur: "کوکنگ آئل", en: "Cooking Oil", price: 560, unit: "L", quick: true, aliases: ["کوکنگ آئل", "آئل", "تیل", "oil", "cooking oil", "tel", "mezan"] },
+      { id: "c5", ur: "دودھ", en: "Milk", price: 220, unit: "L", quick: true, aliases: ["دودھ", "doodh", "dudh", "milk", "olpers", "milk pack"] },
+      { id: "c6", ur: "انڈے", en: "Eggs", price: 360, unit: "dzn", quick: true, aliases: ["انڈے", "انڈہ", "انڈا", "ande", "anda", "eggs", "egg"] },
+      { id: "c7", ur: "چاول باسمتی", en: "Basmati Rice", price: 320, unit: "kg", quick: true, aliases: ["چاول باسمتی", "چاول", "باسمتی", "chawal", "rice", "basmati"] },
+      { id: "c8", ur: "دال مونگ", en: "Daal Moong", price: 360, unit: "kg", quick: true, aliases: ["دال مونگ", "مونگ دال", "مونگ", "daal moong", "dal moong", "moong"] },
+      { id: "c9", ur: "دال چنا", en: "Daal Chana", price: 310, unit: "kg", quick: true, aliases: ["دال چنا", "چنا دال", "daal chana", "dal chana"] },
+      { id: "c10", ur: "دال مسور", en: "Daal Masoor", price: 330, unit: "kg", quick: false, aliases: ["دال مسور", "مسور دال", "daal masoor", "dal masoor", "masoor"] },
+      { id: "c11", ur: "دال ماش", en: "Daal Mash", price: 480, unit: "kg", quick: false, aliases: ["دال ماش", "ماش دال", "daal mash", "dal mash", "mash"] },
+      { id: "c12", ur: "چائے پتی", en: "Tea (Patti)", price: 480, unit: "pkt", quick: true, aliases: ["چائے پتی", "چائے", "پتی", "chai patti", "chai", "patti", "tea", "tapal", "lipton"] },
+      { id: "c13", ur: "بریڈ", en: "Bread", price: 150, unit: "pcs", quick: true, aliases: ["بریڈ", "ڈبل روٹی", "bread", "double roti", "dawn bread"] },
+      { id: "c14", ur: "دہی", en: "Yogurt", price: 240, unit: "kg", quick: false, aliases: ["دہی", "dahi", "yogurt", "curd"] },
+      { id: "c15", ur: "نمک", en: "Salt", price: 60, unit: "pkt", quick: true, aliases: ["نمک", "namak", "salt"] },
+      { id: "c16", ur: "لال مرچ", en: "Red Chilli", price: 180, unit: "pkt", quick: false, aliases: ["لال مرچ", "سرخ مرچ", "مرچ", "lal mirch", "mirch", "chilli"] },
+      { id: "c17", ur: "ہلدی", en: "Turmeric", price: 120, unit: "pkt", quick: false, aliases: ["ہلدی", "haldi", "turmeric"] },
+      { id: "c18", ur: "زیرہ", en: "Cumin (Zeera)", price: 260, unit: "pkt", quick: false, aliases: ["زیرہ", "zeera", "zira", "cumin"] },
+      { id: "c19", ur: "صابن", en: "Bath Soap", price: 120, unit: "pcs", quick: true, aliases: ["صابن", "sabun", "soap", "lux", "lifebuoy", "safeguard"] },
+      { id: "c20", ur: "سرف", en: "Surf / Detergent", price: 180, unit: "pkt", quick: true, aliases: ["سرف", "واشنگ پاؤڈر", "surf", "detergent", "ariel", "bonus"] },
+      { id: "c21", ur: "شیمپو", en: "Shampoo", price: 320, unit: "btl", quick: false, aliases: ["شیمپو", "shampoo", "sunsilk", "head shoulders"] },
+      { id: "c22", ur: "ٹوتھ پیسٹ", en: "Toothpaste", price: 190, unit: "pcs", quick: false, aliases: ["ٹوتھ پیسٹ", "پیسٹ", "toothpaste", "colgate", "sensodyne"] },
+      { id: "c23", ur: "بسکٹ", en: "Biscuit", price: 50, unit: "pkt", quick: true, aliases: ["بسکٹ", "بسكٹ", "biscuit", "biscuits", "sooper", "rio"] },
+      { id: "c24", ur: "نوڈلز", en: "Noodles", price: 70, unit: "pkt", quick: false, aliases: ["نوڈلز", "میگی", "noodles", "knorr", "maggi"] },
+      { id: "c25", ur: "بیسن", en: "Gram Flour (Besan)", price: 300, unit: "kg", quick: false, aliases: ["بیسن", "besan", "gram flour"] },
+      { id: "c26", ur: "میدہ", en: "Fine Flour (Maida)", price: 150, unit: "kg", quick: false, aliases: ["میدہ", "maida"] },
+      { id: "c27", ur: "سوجی", en: "Semolina (Sooji)", price: 180, unit: "kg", quick: false, aliases: ["سوجی", "sooji", "suji", "semolina"] },
+      { id: "c28", ur: "آلو", en: "Potatoes", price: 90, unit: "kg", quick: false, aliases: ["آلو", "الو", "aloo", "alu", "potato", "potatoes"] },
+      { id: "c29", ur: "پیاز", en: "Onions", price: 140, unit: "kg", quick: false, aliases: ["پیاز", "pyaz", "piyaz", "onion", "onions"] },
+      { id: "c30", ur: "ٹماٹر", en: "Tomatoes", price: 160, unit: "kg", quick: false, aliases: ["ٹماٹر", "tamatar", "tomato", "tomatoes"] },
+      { id: "c31", ur: "ادرک", en: "Ginger", price: 640, unit: "kg", quick: false, aliases: ["ادرک", "adrak", "ginger"] },
+      { id: "c32", ur: "لہسن", en: "Garlic", price: 560, unit: "kg", quick: false, aliases: ["لہسن", "lehsan", "lahsan", "garlic"] },
+      { id: "c33", ur: "پانی کی بوتل", en: "Water Bottle", price: 90, unit: "btl", quick: false, aliases: ["پانی کی بوتل", "پانی", "water bottle", "water", "pani"] },
+      { id: "c34", ur: "کولڈ ڈرنک", en: "Cold Drink 1.5L", price: 220, unit: "btl", quick: true, aliases: ["کولڈ ڈرنک", "پیپسی", "کوک", "بوتل", "cold drink", "pepsi", "coke", "sprite", "7up"] },
+      { id: "c35", ur: "ٹشو باکس", en: "Tissue Box", price: 180, unit: "box", quick: false, aliases: ["ٹشو باکس", "ٹشو", "tissue", "tissue box"] }
+    ];
+
+    const DEFAULT_SETTINGS = {
+      shopUr: "الحمد کریانہ سٹور",
+      shopEn: "Al-Hamd Kiryana Store",
+      phone: "غلام مصطفیٰ: 0345.7626464",
+      phone2: "محمد ابراہیم: 0300.9626060",
+      address: "انار کلی بازار، کروڑ لعل عیسن، لیہ",
+      footer: "خریداری کا شکریہ! دوبارہ تشریف لائیں",
+      currency: "Rs",
+      paperWidth: "58",
+      printMode: "raster",
+      voiceLang: "ur-PK"
+    };
+
+    /* =========================================================
+       3. STATE & LOCALSTORAGE
+       ========================================================= */
+    const STORE_KEYS = {
+      settings: "ep_grocery_settings_v3",
+      catalog: "ep_grocery_catalog_v1",
+      bills: "ep_grocery_bills_v1",
+      held: "ep_grocery_held_v1",
+      counter: "ep_grocery_counter_v1"
+    };
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+
+    let state = {
+      lang: "ur",
+      settings: Object.assign({}, DEFAULT_SETTINGS, loadJSON(STORE_KEYS.settings, {})),
+      catalog: loadJSON(STORE_KEYS.catalog, null) || JSON.parse(JSON.stringify(DEFAULT_CATALOG)),
+      bills: loadJSON(STORE_KEYS.bills, null) || createSampleBills(),
+      held: loadJSON(STORE_KEYS.held, []),
+      counter: Number(loadJSON(STORE_KEYS.counter, 1003)),
+      histFilter: "all",
+      draft: {
+        billNo: null,
+        customerName: "",
+        customerPhone: "",
+        payMethod: "cash",
+        discount: 0,
+        received: "",
+        items: []
+      },
+      undoSnapshot: null
+    };
+
+    function createSampleBills() {
+      const now = new Date();
+      const iso = (minsAgo) => new Date(now.getTime() - minsAgo * 60000).toISOString();
+      return [
+        {
+          id: "b-sample-1",
+          billNo: 1001,
+          createdAt: iso(45),
+          customerName: "محمد عثمان",
+          customerPhone: "0301-5551234",
+          payMethod: "cash",
+          discount: 10,
+          received: 1000,
+          items: [
+            { name: "چینی", qty: 2, unit: "kg", rate: 155, total: 310 },
+            { name: "دودھ", qty: 2, unit: "L", rate: 220, total: 440 },
+            { name: "بسکٹ", qty: 3, unit: "pkt", rate: 50, total: 150 }
+          ],
+          subtotal: 900,
+          grandTotal: 890
+        },
+        {
+          id: "b-sample-2",
+          billNo: 1002,
+          createdAt: iso(15),
+          customerName: "حاجی رفیق",
+          customerPhone: "0321-4449876",
+          payMethod: "udhar",
+          discount: 0,
+          received: 0,
+          items: [
+            { name: "آٹا", qty: 10, unit: "kg", rate: 105, total: 1050 },
+            { name: "گھی", qty: 1, unit: "kg", rate: 540, total: 540 }
+          ],
+          subtotal: 1590,
+          grandTotal: 1590
+        }
+      ];
+    }
+
+    state.draft.billNo = state.counter;
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.ur[key] || key;
+    }
+
+    function unitLabel(u) {
+      const entry = UNIT_LABELS[u];
+      if (!entry) return u || "";
+      return entry[state.lang] || entry.en;
+    }
+
+    function fmtMoney(n) {
+      const cur = state.settings.currency || "Rs";
+      const val = Math.round(Number(n) || 0);
+      return `${cur} ${val.toLocaleString("en-PK")}`;
+    }
+
+    function fmtQty(q) {
+      const n = Number(q) || 0;
+      return Number.isInteger(n) ? String(n) : String(Number(n.toFixed(2)));
+    }
+
+    function fmtDateTime(iso) {
+      const d = new Date(iso || Date.now());
+      return d.toLocaleString("en-GB", {
+        day: "2-digit", month: "short", year: "numeric",
+        hour: "2-digit", minute: "2-digit", hour12: true
+      });
+    }
+
+    /* =========================================================
+       4. SMART URDU + ROMAN URDU + ENGLISH VOICE PARSER
+       ========================================================= */
+    const URDU_DIGITS = { "۰":"0","۱":"1","۲":"2","۳":"3","۴":"4","۵":"5","۶":"6","۷":"7","۸":"8","۹":"9",
+                          "٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9" };
+
+    const WORD_NUMS = {
+      // Urdu script
+      "آدھا": 0.5, "ادھا": 0.5, "آدھی": 0.5, "نصف": 0.5,
+      "پاؤ": 0.25, "پاو": 0.25, "پاؤ": 0.25,
+      "سوا": 1.25, "ڈیڑھ": 1.5, "ڈیرھ": 1.5, "ڈھائی": 2.5,
+      "پونے": -0.25,
+      "ایک": 1, "اک": 1, "دو": 2, "تین": 3, "چار": 4, "پانچ": 5, "چھ": 6, "سات": 7, "آٹھ": 8, "اٹھ": 8, "نو": 9, "دس": 10,
+      "گیارہ": 11, "بارہ": 12, "تیرہ": 13, "چودہ": 14, "پندرہ": 15, "سولہ": 16, "سترہ": 17, "اٹھارہ": 18, "انیس": 19,
+      "بیس": 20, "پچیس": 25, "تیس": 30, "پینتیس": 35, "چالیس": 40, "پینتالیس": 45, "پچاس": 50,
+      "ساٹھ": 60, "ستر": 70, "اسی": 80, "نوے": 90,
+      "سو": 100, "ہزار": 1000,
+      // Roman Urdu / English
+      "half": 0.5, "aadha": 0.5, "adha": 0.5, "aadhi": 0.5, "quarter": 0.25, "pao": 0.25, "pow": 0.25,
+      "derh": 1.5, "dedh": 1.5, "dhai": 2.5, "sawa": 1.25,
+      "one": 1, "ek": 1, "aik": 1, "ik": 1,
+      "two": 2, "do": 2,
+      "three": 3, "teen": 3,
+      "four": 4, "char": 4, "chaar": 4,
+      "five": 5, "panch": 5, "paanch": 5,
+      "six": 6, "che": 6, "chay": 6, "chhe": 6,
+      "seven": 7, "saat": 7,
+      "eight": 8, "aath": 8, "ath": 8,
+      "nine": 9, "nau": 9, "no": 9,
+      "ten": 10, "das": 10,
+      "eleven": 11, "gyarah": 11,
+      "twelve": 12, "barah": 12,
+      "fifteen": 15, "pandrah": 15,
+      "twenty": 20, "bees": 20, "bis": 20,
+      "thirty": 30, "tees": 30,
+      "forty": 40, "chalees": 40, "chalis": 40,
+      "fifty": 50, "pachas": 50,
+      "sixty": 60, "saath": 60,
+      "seventy": 70, "sattar": 70,
+      "eighty": 80, "assi": 80,
+      "ninety": 90, "nabbe": 90,
+      "hundred": 100, "sau": 100, "so": 100,
+      "thousand": 1000, "hazar": 1000, "hazaar": 1000
+    };
+
+    const UNIT_ALIASES = [
+      { unit: "kg", words: ["کلوگرام", "کلو", "kilogram", "kilos", "kilo", "kg", "kgs"] },
+      { unit: "g", words: ["گرام", "grams", "gram", "gm", "gms", "g"] },
+      { unit: "L", words: ["لیٹر", "لٹر", "liters", "liter", "litres", "litre", "ltr", "l"] },
+      { unit: "ml", words: ["ملی لیٹر", "ملی", "ml"] },
+      { unit: "dzn", words: ["درجن", "dozens", "dozen", "dzn", "doz"] },
+      { unit: "pkt", words: ["پیکٹ", "پیک", "packets", "packet", "packs", "pack", "pkt", "pkts"] },
+      { unit: "btl", words: ["بوتلیں", "بوتل", "bottles", "bottle", "btl"] },
+      { unit: "box", words: ["ڈبے", "ڈبہ", "boxes", "box", "dabba", "dibba"] },
+      { unit: "bag", words: ["تھیلے", "تھیلا", "بوری", "bags", "bag", "thaila", "bori"] },
+      { unit: "pcs", words: ["عدد", "دانے", "دانہ", "پیس", "pieces", "piece", "pcs", "pc", "dana", "adad"] }
+    ];
+
+    const PRICE_MARKERS = new Set(["روپے", "روپہ", "روپیہ", "rs", "rs.", "rupee", "rupees", "rupay", "rupy", "pkr", "والا", "والی", "والے", "wala", "wali", "walay", "rate", "ریٹ", "بھاؤ", "bhao"]);
+    const FILLER_WORDS = new Set(["کی", "کا", "کے", "میں", "ایک عدد", "اور", "ki", "ka", "ke", "of", "rupees", "rupay", "rupy", "rs", "pkr"]);
+
+    function normalizeVoiceText(raw) {
+      let s = String(raw || "");
+      // Convert Urdu/Arabic digits to ASCII
+      s = s.replace(/[۰-۹٠-٩]/g, ch => URDU_DIGITS[ch] || ch);
+      // Normalize Arabic/Urdu variants
+      s = s.replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/ۃ/g, "ہ");
+      // Normalize commas & punctuation
+      s = s.replace(/[،؛;۔]/g, ",");
+      // Handle "تین پاؤ" / "teen pao" -> 0.75 kg
+      s = s.replace(/(تین\s*پا[ؤؤ]|teen\s*pao|3\s*pao)/gi, "0.75 کلو");
+      s = s.replace(/(سوا\s*کلو|sawa\s*kilo)/gi, "1.25 کلو");
+      s = s.replace(/(ڈیڑھ\s*سو|ڈیرھ\s*سو|derh\s*sau|dedh\s*sau)/gi, "150");
+      s = s.replace(/(ڈھائی\s*سو|dhai\s*sau)/gi, "250");
+      s = s.replace(/(ڈیڑھ|ڈیرھ|derh|dedh)\s*(کلو|kilo|kg)/gi, "1.5 $2");
+      s = s.replace(/(ڈھائی|dhai)\s*(کلو|kilo|kg)/gi, "2.5 $2");
+      s = s.replace(/(آدھا|ادھا|aadha|adha|half)\s*(کلو|kilo|kg)/gi, "0.5 $2");
+      s = s.replace(/(آدھا|ادھا|aadha|adha|half)\s*(لیٹر|liter|litre|l)/gi, "0.5 $2");
+      s = s.replace(/(آدھا|ادھا|aadha|adha|half)\s*(درجن|dozen|dzn)/gi, "0.5 $2");
+      s = s.replace(/(پا[ؤؤ]|pao|pow)\s*(کلو)?/gi, "0.25 کلو");
+      // Replace conjunctions with commas
+      s = s.replace(/\s+(اور|پھر|and|plus|aur|phir|bhi)\s+/gi, " , ");
+      // Attach number glued to unit like "2kg" -> "2 kg", "500g" -> "500 g"
+      s = s.replace(/(\d+(?:\.\d+)?)(kg|kilo|g|gm|l|ltr|ml|dzn|pkt|pcs|btl)\b/gi, "$1 $2");
+      return s.trim();
+    }
+
+    function wordsToNumbers(tokens) {
+      const out = [];
+      let i = 0;
+      while (i < tokens.length) {
+        const tok = tokens[i].toLowerCase();
+        // Compound: e.g., "aik sau pachas" or "do sau bees"
+        const v1 = parseSingleNumberToken(tok);
+        if (v1 !== null) {
+          let total = v1;
+          let j = i + 1;
+          // Check "sau" / "hundred"
+          if (j < tokens.length && (tokens[j].toLowerCase() === "سو" || tokens[j].toLowerCase() === "sau" || tokens[j].toLowerCase() === "hundred")) {
+            total = (v1 || 1) * 100;
+            j++;
+            if (j < tokens.length) {
+              const rem = parseSingleNumberToken(tokens[j].toLowerCase());
+              if (rem !== null && rem < 100) {
+                total += rem;
+                j++;
+              }
+            }
+            out.push({ type: "num", val: total, raw: tokens.slice(i, j).join(" ") });
+            i = j;
+            continue;
+          }
+          // Check "hazar" / "thousand"
+          if (j < tokens.length && (tokens[j].toLowerCase() === "ہزار" || tokens[j].toLowerCase() === "hazar" || tokens[j].toLowerCase() === "hazaar" || tokens[j].toLowerCase() === "thousand")) {
+            total = (v1 || 1) * 1000;
+            j++;
+            if (j < tokens.length) {
+              const rem = parseSingleNumberToken(tokens[j].toLowerCase());
+              if (rem !== null && rem < 1000) {
+                total += rem;
+                j++;
+              }
+            }
+            out.push({ type: "num", val: total, raw: tokens.slice(i, j).join(" ") });
+            i = j;
+            continue;
+          }
+          out.push({ type: "num", val: total, raw: tokens[i] });
+          i++;
+          continue;
+        }
+        out.push({ type: "word", raw: tokens[i] });
+        i++;
+      }
+      return out;
+    }
+
+    function parseSingleNumberToken(w) {
+      if (/^\d+(?:\.\d+)?$/.test(w)) return parseFloat(w);
+      if (Object.prototype.hasOwnProperty.call(WORD_NUMS, w)) {
+        const val = WORD_NUMS[w];
+        if (val > 0) return val;
+      }
+      return null;
+    }
+
+    function detectUnit(word) {
+      const lw = word.toLowerCase();
+      for (const entry of UNIT_ALIASES) {
+        if (entry.words.includes(lw)) return entry.unit;
+      }
+      return null;
+    }
+
+    function findCatalogMatch(nameText) {
+      const q = nameText.toLowerCase().trim();
+      if (!q) return null;
+      let best = null;
+      let bestScore = 0;
+
+      for (const item of state.catalog) {
+        const candidates = [item.ur, item.en, ...(item.aliases || [])].map(x => String(x || "").toLowerCase().trim()).filter(Boolean);
+        for (const cand of candidates) {
+          if (q === cand) {
+            return { item, score: 100 };
+          }
+          if (q.includes(cand) && cand.length >= 2) {
+            const sc = 70 + cand.length;
+            if (sc > bestScore) { bestScore = sc; best = item; }
+          } else if (cand.includes(q) && q.length >= 3) {
+            const sc = 50 + q.length;
+            if (sc > bestScore) { bestScore = sc; best = item; }
+          }
+        }
+      }
+      return best ? { item: best, score: bestScore } : null;
+    }
+
+    // Split a single comma-less run like "2 kilo cheeni 1 kilo atta 1 dozen ande"
+    function splitUnpunctuatedSegments(normText) {
+      const rough = normText.split(/[,\n]+/).map(s => s.trim()).filter(Boolean);
+      const segments = [];
+
+      for (const chunk of rough) {
+        const rawTokens = chunk.split(/\s+/).filter(Boolean);
+        const tokens = wordsToNumbers(rawTokens);
+
+        // Find split points where a new qty + unit begins AFTER we already have a word
+        let start = 0;
+        let seenWord = false;
+        let lastWasPriceWord = false;
+
+        for (let i = 0; i < tokens.length; i++) {
+          const tk = tokens[i];
+          const next = tokens[i + 1];
+          const isNumUnit = tk.type === "num" && next && next.type === "word" && detectUnit(next.raw) !== null;
+          if (isNumUnit && seenWord && !lastWasPriceWord) {
+            segments.push(tokens.slice(start, i));
+            start = i;
+            seenWord = false;
+          }
+          if (tk.type === "word") {
+            const lw = tk.raw.toLowerCase();
+            if (PRICE_MARKERS.has(lw)) {
+              lastWasPriceWord = true;
+            } else if (!detectUnit(lw) && !FILLER_WORDS.has(lw)) {
+              seenWord = true;
+              lastWasPriceWord = false;
+            }
+          }
+        }
+        segments.push(tokens.slice(start));
+      }
+      return segments.filter(arr => arr.length > 0);
+    }
+
+    function parseVoiceInput(rawText) {
+      const norm = normalizeVoiceText(rawText);
+      if (!norm) return [];
+
+      const segments = splitUnpunctuatedSegments(norm);
+      const parsed = [];
+
+      for (const tokens of segments) {
+        // Check money-first pattern: e.g. "200 روپے کی چینی" or "100 ka doodh"
+        let amountOnly = null;
+        const priceIdx = tokens.findIndex(tk => tk.type === "word" && PRICE_MARKERS.has(tk.raw.toLowerCase()));
+
+        let qty = null;
+        let unit = null;
+        let rate = null;
+        const nameWords = [];
+
+        if (priceIdx > 0 && tokens[priceIdx - 1].type === "num" && tokens[priceIdx - 1].val >= 10) {
+          // Determine if this number appears before the item name (money-based purchase)
+          const wordsBefore = tokens.slice(0, priceIdx - 1).filter(tk => tk.type === "word" && !FILLER_WORDS.has(tk.raw.toLowerCase()) && !detectUnit(tk.raw));
+          if (wordsBefore.length === 0) {
+            amountOnly = tokens[priceIdx - 1].val;
+            for (let k = priceIdx + 1; k < tokens.length; k++) {
+              const tk = tokens[k];
+              if (tk.type === "word" && !FILLER_WORDS.has(tk.raw.toLowerCase()) && !PRICE_MARKERS.has(tk.raw.toLowerCase())) {
+                nameWords.push(tk.raw);
+              }
+            }
+          }
+        }
+
+        if (amountOnly === null) {
+          const nums = [];
+          for (let i = 0; i < tokens.length; i++) {
+            const tk = tokens[i];
+            if (tk.type === "num") {
+              nums.push({ val: tk.val, idx: i });
+              continue;
+            }
+            const lw = tk.raw.toLowerCase();
+            const u = detectUnit(lw);
+            if (u && !unit) {
+              unit = u;
+              continue;
+            }
+            if (PRICE_MARKERS.has(lw) || FILLER_WORDS.has(lw)) {
+              continue;
+            }
+            nameWords.push(tk.raw);
+          }
+
+          // Smart assignment of numbers to qty vs rate
+          if (nums.length === 1) {
+            const n = nums[0];
+            if (n.val >= 25 && !unit && n.idx === tokens.length - 1) {
+              // e.g. "cheeni 160" -> qty 1, rate 160
+              qty = 1;
+              rate = n.val;
+            } else if (n.val >= 50 && unit === "g") {
+              // e.g. "500 gram daal" -> 0.5 kg
+              qty = Number((n.val / 1000).toFixed(3));
+              unit = "kg";
+            } else {
+              qty = n.val;
+            }
+          } else if (nums.length >= 2) {
+            // Usually: [qty, rate] or [itemName, qty, rate]
+            let qNum = nums[0].val;
+            let rNum = nums[nums.length - 1].val;
+            // If unit is grams and qty is >= 50, convert to kg
+            if (unit === "g" && qNum >= 50) {
+              qNum = Number((qNum / 1000).toFixed(3));
+              unit = "kg";
+            }
+            qty = qNum;
+            rate = rNum;
+          }
+        }
+
+        const rawName = nameWords.join(" ").trim();
+        if (!rawName) continue;
+
+        const match = findCatalogMatch(rawName);
+        const finalName = match ? (state.lang === "ur" ? match.item.ur : match.item.en) : rawName;
+        const finalUnit = unit || (match ? match.item.unit : "pcs");
+
+        if (amountOnly !== null) {
+          // User asked for Rs X worth of item
+          if (match && match.item.price > 0) {
+            const calcQty = Number((amountOnly / match.item.price).toFixed(2));
+            parsed.push({
+              name: finalName,
+              qty: calcQty,
+              unit: match.item.unit,
+              rate: match.item.price,
+              total: Math.round(amountOnly)
+            });
+          } else {
+            parsed.push({
+              name: finalName,
+              qty: 1,
+              unit: "pcs",
+              rate: amountOnly,
+              total: Math.round(amountOnly)
+            });
+          }
+        } else {
+          const finalQty = qty !== null && qty > 0 ? qty : 1;
+          const finalRate = rate !== null ? rate : (match ? match.item.price : 0);
+          parsed.push({
+            name: finalName,
+            qty: finalQty,
+            unit: finalUnit,
+            rate: finalRate,
+            total: Math.round(finalQty * finalRate)
+          });
+        }
+      }
+
+      return parsed;
+    }
+
+    /* =========================================================
+       5. SPEECH RECOGNITION
+       ========================================================= */
+    let recognition = null;
+    let isListening = false;
+
+    function initSpeech() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return null;
+      const rec = new SR();
+      rec.continuous = false;
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+
+      rec.onstart = () => {
+        isListening = true;
+        document.getElementById("mic-btn").classList.add("listening");
+        document.getElementById("live-banner").classList.add("show");
+        document.getElementById("voice-status-text").textContent = t("voice_listening");
+        document.getElementById("live-transcript").textContent = "...";
+      };
+
+      rec.onresult = (e) => {
+        let interim = "";
+        let finalText = "";
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const txt = e.results[i][0].transcript;
+          if (e.results[i].isFinal) finalText += txt + " ";
+          else interim += txt;
+        }
+        document.getElementById("live-transcript").textContent = (finalText || interim || "...");
+        if (finalText.trim()) {
+          document.getElementById("voice-text-input").value = finalText.trim();
+          addItemsFromText(finalText.trim());
+        }
+      };
+
+      rec.onerror = (e) => {
+        stopListeningUI();
+        if (e.error === "not-allowed") {
+          showToast(state.lang === "ur" ? "مائیک کی اجازت دیں (Chrome settings)" : "Please allow microphone permission");
+        } else if (e.error !== "no-speech" && e.error !== "aborted") {
+          showToast(state.lang === "ur" ? `آواز سننے میں خرابی: ${e.error}` : `Speech error: ${e.error}`);
+        }
+      };
+
+      rec.onend = () => {
+        stopListeningUI();
+      };
+
+      return rec;
+    }
+
+    function stopListeningUI() {
+      isListening = false;
+      document.getElementById("mic-btn").classList.remove("listening");
+      document.getElementById("live-banner").classList.remove("show");
+      document.getElementById("voice-status-text").textContent = t("voice_hint");
+    }
+
+    document.getElementById("mic-btn").addEventListener("click", () => {
+      if (!recognition) recognition = initSpeech();
+      if (!recognition) {
+        showToast(t("voice_unsupported"));
+        document.getElementById("voice-text-input").focus();
+        return;
+      }
+      if (isListening) {
+        recognition.stop();
+        return;
+      }
+      recognition.lang = document.getElementById("voice-lang").value || "ur-PK";
+      try {
+        recognition.start();
+      } catch {
+        stopListeningUI();
+      }
+    });
+
+    document.getElementById("voice-lang").addEventListener("change", (e) => {
+      state.settings.voiceLang = e.target.value;
+      saveJSON(STORE_KEYS.settings, state.settings);
+    });
+
+    function addItemsFromText(text) {
+      const items = parseVoiceInput(text);
+      if (!items.length) {
+        showToast(state.lang === "ur" ? "کوئی آئٹم سمجھ نہیں آیا، دوبارہ بولیں یا لکھیں" : "Could not parse any item — try again");
+        return;
+      }
+      state.undoSnapshot = JSON.parse(JSON.stringify(state.draft.items));
+      const newIds = [];
+      for (const it of items) {
+        const id = "i-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+        state.draft.items.push({ ...it, id });
+        newIds.push(id);
+      }
+      renderBill(newIds);
+      showToast(
+        state.lang === "ur" ? `${items.length} آئٹم بل میں شامل ہو گئے` : `Added ${items.length} item(s)`,
+        true
+      );
+    }
+
+    document.getElementById("voice-text-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("voice-text-input");
+      const val = inp.value.trim();
+      if (!val) return;
+      addItemsFromText(val);
+      inp.value = "";
+    });
+
+    document.querySelectorAll(".sample-chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const txt = btn.getAttribute("data-sample");
+        document.getElementById("voice-text-input").value = txt;
+        addItemsFromText(txt);
+      });
+    });
+
+    /* =========================================================
+       6. BLUETOOTH THERMAL PRINTER (WEB BLUETOOTH ESC/POS)
+       ========================================================= */
+    const BT_SERVICE_UUIDS = [
+      "000018f0-0000-1000-8000-00805f9b34fb",
+      "e7810a71-73ae-499d-8c15-faa9aef0c3f2",
+      "49535343-fe7d-4ae5-8fa9-9fafd205e455",
+      "0000ff00-0000-1000-8000-00805f9b34fb",
+      "0000ffe0-0000-1000-8000-00805f9b34fb",
+      "0000fee7-0000-1000-8000-00805f9b34fb",
+      "00001101-0000-1000-8000-00805f9b34fb"
+    ];
+
+    let btDevice = null;
+    let btCharacteristic = null;
+
+    function updateBtUI() {
+      const connected = !!(btDevice && btDevice.gatt && btDevice.gatt.connected && btCharacteristic);
+      document.getElementById("bt-dot").classList.toggle("on", connected);
+      document.getElementById("bt-dot-2").classList.toggle("on", connected);
+      document.getElementById("bt-status-btn").classList.toggle("connected", connected);
+      document.getElementById("bt-btn-label").textContent = connected
+        ? (btDevice.name || t("bt_connected_short"))
+        : t("bt_connect_short");
+      document.getElementById("printer-state-title").textContent = connected
+        ? (state.lang === "ur" ? `منسلک: ${btDevice.name || "Thermal Printer"}` : `Connected: ${btDevice.name || "Thermal Printer"}`)
+        : (state.lang === "ur" ? "پرنٹر منسلک نہیں" : "Printer Not Connected");
+      document.getElementById("btn-disconnect-bt").style.display = connected ? "inline-flex" : "none";
+    }
+
+    async function connectBluetoothPrinter() {
+      if (!navigator.bluetooth) {
+        showToast(state.lang === "ur"
+          ? "یہ براؤزر Web Bluetooth سپورٹ نہیں کرتا۔ Android/Desktop پر Google Chrome کھولیں یا RawBT استعمال کریں۔"
+          : "Web Bluetooth not supported here. Use Google Chrome on Android/Desktop, or RawBT.");
+        return false;
+      }
+      try {
+        btDevice = await navigator.bluetooth.requestDevice({
+          acceptAllDevices: true,
+          optionalServices: BT_SERVICE_UUIDS
+        });
+        btDevice.addEventListener("gattserverdisconnected", () => {
+          btCharacteristic = null;
+          updateBtUI();
+          showToast(state.lang === "ur" ? "پرنٹر منقطع ہو گیا" : "Printer disconnected");
+        });
+
+        const server = await btDevice.gatt.connect();
+        let foundChar = null;
+
+        // Try discovering primary services
+        const services = await server.getPrimaryServices();
+        for (const svc of services) {
+          try {
+            const chars = await svc.getCharacteristics();
+            for (const ch of chars) {
+              if (ch.properties.writeWithoutResponse || ch.properties.write) {
+                foundChar = ch;
+                break;
+              }
+            }
+            if (foundChar) break;
+          } catch {}
+        }
+
+        if (!foundChar) {
+          throw new Error(state.lang === "ur" ? "اس ڈیوائس میں پرنٹنگ سروس نہیں ملی" : "No writable printer characteristic found");
+        }
+
+        btCharacteristic = foundChar;
+        updateBtUI();
+        showToast(state.lang === "ur" ? "بلیو ٹوتھ پرنٹر کامیابی سے منسلک ہو گیا!" : "Bluetooth printer connected!");
+        return true;
+      } catch (err) {
+        if (err && err.name !== "NotFoundError") {
+          showToast(state.lang === "ur" ? `کنکشن ناکام: ${err.message}` : `Connection failed: ${err.message}`);
+        }
+        return false;
+      }
+    }
+
+    function disconnectBluetoothPrinter() {
+      if (btDevice && btDevice.gatt && btDevice.gatt.connected) {
+        btDevice.gatt.disconnect();
+      }
+      btCharacteristic = null;
+      updateBtUI();
+    }
+
+    async function writeBtChunks(bytes) {
+      if (!btCharacteristic) throw new Error("Printer not connected");
+      const CHUNK = 100;
+      for (let i = 0; i < bytes.length; i += CHUNK) {
+        const slice = bytes.slice(i, i + CHUNK);
+        if (btCharacteristic.properties.writeWithoutResponse) {
+          await btCharacteristic.writeValueWithoutResponse(slice);
+        } else {
+          await btCharacteristic.writeValue(slice);
+        }
+        await new Promise(r => setTimeout(r, 18));
+      }
+    }
+
+    /* Render receipt directly onto monochrome canvas for PERFECT Urdu printing */
+    function renderReceiptCanvas(bill) {
+      const is80 = String(state.settings.paperWidth) === "80";
+      const width = is80 ? 576 : 384;
+      const pad = 16;
+      const lineH = is80 ? 28 : 24;
+      const isUr = state.lang === "ur";
+
+      // Measure height dynamically first
+      const itemLines = Math.max(1, bill.items.length);
+      const estHeight = 250 + itemLines * (lineH * 1.45) + 120;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = estHeight;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, width, estHeight);
+      ctx.fillStyle = "#000000";
+      ctx.direction = isUr ? "rtl" : "ltr";
+
+      let y = 26;
+      const drawCentered = (text, font, gap) => {
+        ctx.font = font;
+        ctx.textAlign = "center";
+        ctx.fillText(text, width / 2, y);
+        y += gap;
+      };
+      const drawDashed = () => {
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = "#000";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(pad, y);
+        ctx.lineTo(width - pad, y);
+        ctx.stroke();
+        ctx.restore();
+        y += 14;
+      };
+      const drawRow = (left, right, font, gap) => {
+        ctx.font = font;
+        ctx.textAlign = isUr ? "right" : "left";
+        ctx.fillText(left, isUr ? width - pad : pad, y);
+        ctx.textAlign = isUr ? "left" : "right";
+        ctx.fillText(right, isUr ? pad : width - pad, y);
+        y += gap;
+      };
+
+      const titleFont = `bold ${is80 ? 28 : 22}px "IBM Plex Sans Arabic", Arial, sans-serif`;
+      const metaFont = `${is80 ? 18 : 14}px "IBM Plex Sans Arabic", Arial, sans-serif`;
+      const bodyFont = `${is80 ? 19 : 15}px "IBM Plex Sans Arabic", Arial, sans-serif`;
+      const boldFont = `bold ${is80 ? 20 : 16}px "IBM Plex Sans Arabic", Arial, sans-serif`;
+      const grandFont = `bold ${is80 ? 28 : 22}px "IBM Plex Sans Arabic", Arial, sans-serif`;
+
+      const splitContact = (raw) => {
+        const s = String(raw || "").trim();
+        const m = s.match(/(\d[\d.\-\s]{5,}\d)/);
+        if (!m) return { label: s, number: "" };
+        const num = m[1].trim();
+        const label = s.replace(m[1], "").replace(/[:：\-|،,]+\s*$/, "").trim();
+        return { label, number: num };
+      };
+      const drawWhatsAppIcon = (cx, cy, r) => {
+        ctx.save();
+        ctx.strokeStyle = "#000";
+        ctx.fillStyle = "#000";
+        ctx.lineWidth = Math.max(1.4, r * 0.24);
+        // Outer chat bubble circle with tail
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, Math.PI * 0.85, Math.PI * 0.55, false);
+        ctx.lineTo(cx - r * 0.98, cy + r * 0.95);
+        ctx.closePath();
+        ctx.stroke();
+        // Simple handset glyph inside
+        ctx.lineWidth = Math.max(1.3, r * 0.22);
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.arc(cx + r * 0.12, cy - r * 0.1, r * 0.52, Math.PI * 0.65, Math.PI * 1.4, false);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.24, cy - r * 0.42);
+        ctx.lineTo(cx - r * 0.08, cy - r * 0.22);
+        ctx.moveTo(cx + r * 0.1, cy + r * 0.34);
+        ctx.lineTo(cx + r * 0.3, cy + r * 0.18);
+        ctx.stroke();
+        ctx.restore();
+      };
+      const drawContactLine = (raw, font, numFont, gap) => {
+        const { label, number } = splitContact(raw);
+        if (!number) { drawCentered(label, font, gap); return; }
+        const r = is80 ? 8 : 6.5;
+        const iconW = r * 2 + 4;
+        const innerGap = 6;
+        ctx.font = font;
+        const labelW = label ? ctx.measureText(label).width : 0;
+        ctx.font = numFont;
+        const numW = ctx.measureText(number).width;
+        const totalW = (label ? labelW + innerGap : 0) + iconW + numW;
+        const rightEdge = (width + totalW) / 2;
+        const leftEdge = (width - totalW) / 2;
+
+        if (isUr && label) {
+          // Right-to-left: Urdu label on right, WA icon + LTR number on left
+          ctx.direction = "rtl";
+          ctx.font = font;
+          ctx.textAlign = "right";
+          ctx.fillText(label, rightEdge, y);
+          drawWhatsAppIcon(leftEdge + r, y - r * 0.55, r);
+          ctx.direction = "ltr";
+          ctx.font = numFont;
+          ctx.textAlign = "left";
+          ctx.fillText(number, leftEdge + iconW, y);
+          ctx.direction = "rtl";
+        } else {
+          ctx.direction = "ltr";
+          let cx = leftEdge;
+          if (label) {
+            ctx.font = font;
+            ctx.textAlign = "left";
+            ctx.fillText(label, cx, y);
+            cx += labelW + innerGap;
+          }
+          drawWhatsAppIcon(cx + r, y - r * 0.55, r);
+          cx += iconW;
+          ctx.font = numFont;
+          ctx.textAlign = "left";
+          ctx.fillText(number, cx, y);
+          ctx.direction = isUr ? "rtl" : "ltr";
+        }
+        y += gap;
+      };
+
+      const numMetaFont = `bold ${is80 ? 17 : 13.5}px "JetBrains Mono", Arial, sans-serif`;
+      drawCentered(isUr ? state.settings.shopUr : state.settings.shopEn, titleFont, is80 ? 34 : 28);
+      if (state.settings.address) drawCentered(state.settings.address, metaFont, lineH - 4);
+      if (state.settings.phone) drawContactLine(state.settings.phone, metaFont, numMetaFont, lineH - 3);
+      if (state.settings.phone2) drawContactLine(state.settings.phone2, metaFont, numMetaFont, lineH - 1);
+      drawDashed();
+
+      drawRow(`${isUr ? "بل نمبر" : "Bill #"}: ${bill.billNo}`, fmtDateTime(bill.createdAt), metaFont, lineH - 2);
+      if (bill.customerName) {
+        drawRow(`${isUr ? "گاہک" : "Customer"}: ${bill.customerName}`, payLabel(bill.payMethod), metaFont, lineH - 2);
+      } else {
+        drawRow(`${isUr ? "ادائیگی" : "Payment"}: ${payLabel(bill.payMethod)}`, "", metaFont, lineH - 2);
+      }
+      drawDashed();
+
+      drawRow(isUr ? "آئٹم / تفصیل" : "Item / Qty x Rate", isUr ? "رقم" : "Amount", boldFont, lineH);
+      drawDashed();
+
+      for (const it of bill.items) {
+        const subText = `${fmtQty(it.qty)} ${unitLabel(it.unit)} × ${Math.round(it.rate)}`;
+        ctx.font = boldFont;
+        ctx.textAlign = isUr ? "right" : "left";
+        ctx.fillText(it.name, isUr ? width - pad : pad, y);
+        ctx.textAlign = isUr ? "left" : "right";
+        ctx.fillText(fmtMoney(it.total), isUr ? pad : width - pad, y);
+        y += lineH - 4;
+        ctx.font = metaFont;
+        ctx.textAlign = isUr ? "right" : "left";
+        ctx.fillText(subText, isUr ? width - pad : pad, y);
+        y += lineH - 2;
+      }
+
+      drawDashed();
+      drawRow(isUr ? "ذیلی ٹوٹل" : "Subtotal", fmtMoney(bill.subtotal), bodyFont, lineH - 2);
+      if (Number(bill.discount) > 0) {
+        drawRow(isUr ? "رعایت" : "Discount", `- ${fmtMoney(bill.discount)}`, bodyFont, lineH - 2);
+      }
+      ctx.strokeStyle = "#000";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(pad, y - 4);
+      ctx.lineTo(width - pad, y - 4);
+      ctx.stroke();
+      y += 22;
+
+      drawRow(isUr ? "کل بل" : "TOTAL", fmtMoney(bill.grandTotal), grandFont, is80 ? 34 : 28);
+
+      if (Number(bill.received) > 0) {
+        const diff = Number(bill.received) - Number(bill.grandTotal);
+        drawRow(isUr ? "وصول شدہ" : "Received", fmtMoney(bill.received), bodyFont, lineH - 4);
+        drawRow(diff >= 0 ? (isUr ? "بقایا واپسی" : "Change") : (isUr ? "بقایا ادھار" : "Balance"), fmtMoney(Math.abs(diff)), boldFont, lineH - 2);
+      }
+
+      drawDashed();
+      drawCentered(state.settings.footer || "شکریہ!", metaFont, lineH);
+      drawCentered("Powered by Aasan Parchi", `12px Arial, sans-serif`, 20);
+
+      // Crop exact canvas height
+      const finalCanvas = document.createElement("canvas");
+      finalCanvas.width = width;
+      finalCanvas.height = Math.min(estHeight, y + 18);
+      finalCanvas.getContext("2d").drawImage(canvas, 0, 0);
+      return finalCanvas;
+    }
+
+    function canvasToEscPosRaster(canvas) {
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      const img = ctx.getImageData(0, 0, w, h).data;
+      const bytesPerRow = Math.ceil(w / 8);
+
+      const parts = [];
+      // ESC @ init
+      parts.push(new Uint8Array([0x1B, 0x40]));
+
+      // Slice in horizontal bands of 48 rows for reliable BLE printer buffer handling
+      const BAND = 48;
+      for (let y0 = 0; y0 < h; y0 += BAND) {
+        const bh = Math.min(BAND, h - y0);
+        const header = new Uint8Array([
+          0x1D, 0x76, 0x30, 0x00,
+          bytesPerRow & 0xFF, (bytesPerRow >> 8) & 0xFF,
+          bh & 0xFF, (bh >> 8) & 0xFF
+        ]);
+        const data = new Uint8Array(bytesPerRow * bh);
+        for (let y = 0; y < bh; y++) {
+          for (let x = 0; x < w; x++) {
+            const idx = ((y0 + y) * w + x) * 4;
+            const lum = 0.299 * img[idx] + 0.587 * img[idx + 1] + 0.114 * img[idx + 2];
+            if (lum < 175) {
+              data[y * bytesPerRow + (x >> 3)] |= (0x80 >> (x & 7));
+            }
+          }
+        }
+        parts.push(header, data);
+      }
+
+      // Feed 4 lines + cut
+      parts.push(new Uint8Array([0x1B, 0x64, 0x04, 0x1D, 0x56, 0x42, 0x03]));
+
+      const totalLen = parts.reduce((a, b) => a + b.length, 0);
+      const merged = new Uint8Array(totalLen);
+      let off = 0;
+      for (const p of parts) { merged.set(p, off); off += p.length; }
+      return merged;
+    }
+
+    function billToEscPosText(bill) {
+      const cols = String(state.settings.paperWidth) === "80" ? 48 : 32;
+      const line = "-".repeat(cols);
+      const lr = (a, b) => {
+        const sp = Math.max(1, cols - a.length - b.length);
+        return a + " ".repeat(sp) + b;
+      };
+      const lines = [
+        state.settings.shopEn || "Al-Hamd Kiryana Store",
+        "Anarkali Bazar, Karor Lal Esan",
+        state.settings.phone ? "Ghulam Mustafa: 0345.7626464" : "",
+        state.settings.phone2 ? "Muhammad Ibrahim: 0300.9626060" : "",
+        line,
+        lr(`Bill #${bill.billNo}`, new Date(bill.createdAt).toLocaleDateString("en-GB")),
+        bill.customerName ? `Cust: ${bill.customerName}` : "",
+        `Pay: ${bill.payMethod.toUpperCase()}`,
+        line,
+        lr("Item", "Amount"),
+        line
+      ].filter(Boolean);
+
+      for (const it of bill.items) {
+        const cleanName = it.name.replace(/[^\x20-\x7E]/g, "").trim() || "Item";
+        lines.push(lr(`${cleanName}`.slice(0, cols - 10), `${Math.round(it.total)}`));
+        lines.push(`  ${fmtQty(it.qty)} ${it.unit} x ${Math.round(it.rate)}`);
+      }
+      lines.push(line);
+      lines.push(lr("Subtotal", `${state.settings.currency} ${Math.round(bill.subtotal)}`));
+      if (bill.discount > 0) lines.push(lr("Discount", `-${Math.round(bill.discount)}`));
+      lines.push(lr("TOTAL", `${state.settings.currency} ${Math.round(bill.grandTotal)}`));
+      lines.push(line);
+      lines.push("Thank you for shopping!");
+      lines.push("\n\n\n\n");
+
+      const encoder = new TextEncoder();
+      const body = encoder.encode(lines.join("\n"));
+      const init = new Uint8Array([0x1B, 0x40]);
+      const cut = new Uint8Array([0x1D, 0x56, 0x42, 0x03]);
+      const out = new Uint8Array(init.length + body.length + cut.length);
+      out.set(init, 0);
+      out.set(body, init.length);
+      out.set(cut, init.length + body.length);
+      return out;
+    }
+
+    async function printViaBluetooth(bill) {
+      if (!bill.items.length) {
+        showToast(state.lang === "ur" ? "پرنٹ کے لیے پہلے آئٹم شامل کریں" : "Add items before printing");
+        return;
+      }
+      if (!btCharacteristic) {
+        const ok = await connectBluetoothPrinter();
+        if (!ok) return;
+      }
+      try {
+        showToast(state.lang === "ur" ? "پرنٹ بھیجا جا رہا ہے..." : "Sending to printer...");
+        let payload;
+        if (state.settings.printMode === "text") {
+          payload = billToEscPosText(bill);
+        } else {
+          const canvas = renderReceiptCanvas(bill);
+          payload = canvasToEscPosRaster(canvas);
+        }
+        await writeBtChunks(payload);
+        showToast(state.lang === "ur" ? "رسید کامیابی سے پرنٹ ہو گئی!" : "Receipt printed successfully!");
+      } catch (err) {
+        showToast(state.lang === "ur" ? `پرنٹ ایرر: ${err.message}` : `Print error: ${err.message}`);
+      }
+    }
+
+    function printViaSystem(bill) {
+      const pa = document.getElementById("print-area");
+      pa.className = String(state.settings.paperWidth) === "80" ? "w80" : "";
+      pa.innerHTML = `<div class="receipt-paper">${buildReceiptHTML(bill)}</div>`;
+      window.print();
+    }
+
+    function uint8ToBase64(bytes) {
+      let binary = "";
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(binary);
+    }
+
+    function downloadReceiptPNG(bill) {
+      const canvas = renderReceiptCanvas(bill);
+      const link = document.createElement("a");
+      link.download = `parchi-${bill.billNo}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      showToast(state.lang === "ur" ? "رسید تصویر محفوظ ہو گئی" : "Receipt PNG downloaded");
+    }
+
+    function shareReceiptImage(bill) {
+      const canvas = renderReceiptCanvas(bill);
+      canvas.toBlob(async (blob) => {
+        if (!blob) return downloadReceiptPNG(bill);
+        const file = new File([blob], `parchi-${bill.billNo}.png`, { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], title: `Bill #${bill.billNo}` });
+            return;
+          } catch {}
+        }
+        downloadReceiptPNG(bill);
+      }, "image/png");
+    }
+
+    function shareViaRawBT(bill) {
+      if (!bill.items.length) {
+        showToast(state.lang === "ur" ? "پرنٹ کے لیے پہلے آئٹم شامل کریں" : "Add items before printing");
+        return;
+      }
+      try {
+        const bytes = state.settings.printMode === "text"
+          ? billToEscPosText(bill)
+          : canvasToEscPosRaster(renderReceiptCanvas(bill));
+        const b64 = uint8ToBase64(bytes);
+        if (b64.length < 180000) {
+          window.location.href = `rawbt:base64,${b64}`;
+          showToast(state.lang === "ur" ? "RawBT کے ذریعے USB پرنٹر پر بل بھیجا جا رہا ہے..." : "Sending receipt to RawBT (USB/BT)...");
+        } else {
+          shareReceiptImage(bill);
+          showToast(state.lang === "ur" ? "لمبا بل: شیئر مینو سے RawBT منتخب کریں" : "Long bill: choose RawBT from Share menu");
+        }
+      } catch (err) {
+        shareReceiptImage(bill);
+        showToast(state.lang === "ur" ? "شیئر مینو سے RawBT منتخب کریں" : "Choose RawBT from Share menu");
+      }
+    }
+
+    function splitContactInfo(raw) {
+      const s = String(raw || "").trim();
+      const m = s.match(/(\d[\d.\-\s]{5,}\d)/);
+      if (!m) return { label: s, number: "" };
+      const number = m[1].trim();
+      const label = s.replace(m[1], "").replace(/[:：\-|،,]+\s*$/, "").trim();
+      return { label, number };
+    }
+
+    function formatContactWA(raw) {
+      const { label, number } = splitContactInfo(raw);
+      if (!number) return label;
+      return `${label ? label + " " : ""}📱 \u2066${number}\u2069`;
+    }
+
+    function formatWhatsAppText(bill) {
+      const shop = state.lang === "ur" ? state.settings.shopUr : state.settings.shopEn;
+      const lines = [
+        `*${shop}*`,
+        state.settings.address || "",
+        state.settings.phone ? formatContactWA(state.settings.phone) : "",
+        state.settings.phone2 ? formatContactWA(state.settings.phone2) : "",
+        `------------------------`,
+        `Bill #${bill.billNo} | ${fmtDateTime(bill.createdAt)}`,
+        bill.customerName ? `Customer: ${bill.customerName}` : "",
+        `Payment: ${payLabel(bill.payMethod)}`,
+        `------------------------`
+      ].filter(Boolean);
+
+      for (const it of bill.items) {
+        lines.push(`• ${it.name} — ${fmtQty(it.qty)} ${unitLabel(it.unit)} × ${Math.round(it.rate)} = *${fmtMoney(it.total)}*`);
+      }
+      lines.push(`------------------------`);
+      if (bill.discount > 0) lines.push(`Discount: -${fmtMoney(bill.discount)}`);
+      lines.push(`*TOTAL: ${fmtMoney(bill.grandTotal)}*`);
+      if (state.settings.footer) lines.push(`\n${state.settings.footer}`);
+      return lines.join("\n");
+    }
+
+    function shareWhatsApp(bill) {
+      if (!bill.items.length) {
+        showToast(state.lang === "ur" ? "پہلے بل میں آئٹم شامل کریں" : "Add items first");
+        return;
+      }
+      const txt = encodeURIComponent(formatWhatsAppText(bill));
+      let phone = (bill.customerPhone || "").replace(/[^0-9]/g, "");
+      if (phone.startsWith("0")) phone = "92" + phone.slice(1);
+      const url = phone ? `https://wa.me/${phone}?text=${txt}` : `https://wa.me/?text=${txt}`;
+      window.open(url, "_blank", "noopener");
+    }
+
+    /* =========================================================
+       7. RENDERING FUNCTIONS
+       ========================================================= */
+    function payLabel(p) {
+      if (p === "cash") return state.lang === "ur" ? "نقد" : "Cash";
+      if (p === "udhar") return state.lang === "ur" ? "ادھار" : "Udhar";
+      if (p === "easypaisa") return "EasyPaisa";
+      if (p === "jazzcash") return "JazzCash";
+      return p;
+    }
+
+    function computeDraftTotals() {
+      const subtotal = state.draft.items.reduce((acc, it) => acc + Math.round(Number(it.total) || 0), 0);
+      const discount = Math.max(0, Math.round(Number(state.draft.discount) || 0));
+      const grandTotal = Math.max(0, subtotal - discount);
+      const received = state.draft.received === "" ? 0 : Math.max(0, Math.round(Number(state.draft.received) || 0));
+      return { subtotal, discount, grandTotal, received };
+    }
+
+    function currentDraftAsBill() {
+      const { subtotal, discount, grandTotal, received } = computeDraftTotals();
+      return {
+        billNo: state.draft.billNo,
+        createdAt: new Date().toISOString(),
+        customerName: state.draft.customerName.trim(),
+        customerPhone: state.draft.customerPhone.trim(),
+        payMethod: state.draft.payMethod,
+        discount,
+        received,
+        items: state.draft.items.map(it => ({ ...it })),
+        subtotal,
+        grandTotal
+      };
+    }
+
+    const WA_ICON_SVG = `<svg class="rc-wa-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.24 8.24zm4.52-6.17c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.75.59.25 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.1-.23-.17-.48-.29z"/></svg>`;
+
+    function buildContactHTML(raw) {
+      const { label, number } = splitContactInfo(raw);
+      if (!number) return `<div class="rc-meta">${esc(label)}</div>`;
+      return `<div class="rc-contact">${label ? `<span>${esc(label)}</span>` : ""}<span class="rc-wa-num" dir="ltr">${WA_ICON_SVG}<span class="mono" dir="ltr">${esc(number)}</span></span></div>`;
+    }
+
+    function buildReceiptHTML(bill) {
+      const isUr = state.lang === "ur";
+      const shop = isUr ? state.settings.shopUr : state.settings.shopEn;
+      const diff = Number(bill.received || 0) - Number(bill.grandTotal || 0);
+      const rows = bill.items.length
+        ? bill.items.map(it => `
+            <tr>
+              <td>
+                <div style="font-weight:700;">${esc(it.name)}</div>
+                <div style="font-size:0.71rem; color:#444;" class="mono">${fmtQty(it.qty)} ${esc(unitLabel(it.unit))} × ${Math.round(it.rate)}</div>
+              </td>
+              <td class="mono" style="font-weight:700;">${Math.round(it.total)}</td>
+            </tr>`).join("")
+        : `<tr><td colspan="2" style="text-align:center; color:#777; padding:12px 0;">${isUr ? "کوئی آئٹم نہیں" : "No items yet"}</td></tr>`;
+
+      return `
+        <div class="rc-center">
+          <div class="rc-shop">${esc(shop)}</div>
+          ${state.settings.address ? `<div class="rc-meta">${esc(state.settings.address)}</div>` : ""}
+          ${state.settings.phone ? buildContactHTML(state.settings.phone) : ""}
+          ${state.settings.phone2 ? buildContactHTML(state.settings.phone2) : ""}
+        </div>
+        <div class="rc-divider"></div>
+        <div class="rc-kv"><span>${isUr ? "بل نمبر" : "Bill #"}: <strong class="mono">${bill.billNo}</strong></span><span>${esc(payLabel(bill.payMethod))}</span></div>
+        <div class="rc-kv"><span class="mono" style="font-size:0.7rem;">${fmtDateTime(bill.createdAt)}</span></div>
+        ${bill.customerName ? `<div class="rc-kv"><span>${isUr ? "گاہک" : "Customer"}: <strong>${esc(bill.customerName)}</strong></span></div>` : ""}
+        <div class="rc-divider"></div>
+        <table class="rc-table">
+          <thead>
+            <tr>
+              <th>${isUr ? "تفصیل" : "Item"}</th>
+              <th>${isUr ? "رقم" : "Rs"}</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <div class="rc-divider"></div>
+        <div class="rc-kv"><span>${isUr ? "ذیلی ٹوٹل" : "Subtotal"}</span><span class="mono">${fmtMoney(bill.subtotal)}</span></div>
+        ${Number(bill.discount) > 0 ? `<div class="rc-kv"><span>${isUr ? "رعایت" : "Discount"}</span><span class="mono">- ${fmtMoney(bill.discount)}</span></div>` : ""}
+        <div class="rc-divider-double"></div>
+        <div class="rc-grand"><span>${isUr ? "کل بل" : "TOTAL"}</span><span class="mono">${fmtMoney(bill.grandTotal)}</span></div>
+        ${Number(bill.received) > 0 ? `
+          <div class="rc-kv"><span>${isUr ? "وصول شدہ" : "Received"}</span><span class="mono">${fmtMoney(bill.received)}</span></div>
+          <div class="rc-kv" style="font-weight:700;"><span>${diff >= 0 ? (isUr ? "واپسی" : "Change") : (isUr ? "بقایا" : "Due")}</span><span class="mono">${fmtMoney(Math.abs(diff))}</span></div>
+        ` : ""}
+        <div class="rc-divider"></div>
+        <div class="rc-footer">${esc(state.settings.footer || "")}</div>
+      `;
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    function renderQuickGrid() {
+      const el = document.getElementById("quick-grid");
+      const quicks = state.catalog.filter(x => x.quick).slice(0, 14);
+      el.innerHTML = quicks.map(item => `
+        <button type="button" class="quick-item" data-cid="${item.id}">
+          <span class="quick-item-name">${esc(state.lang === "ur" ? item.ur : item.en)}</span>
+          <span class="quick-item-price mono">${fmtMoney(item.price)} / ${esc(unitLabel(item.unit))}</span>
+        </button>
+      `).join("");
+
+      el.querySelectorAll(".quick-item").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = state.catalog.find(x => x.id === btn.dataset.cid);
+          if (!item) return;
+          // If same item already exists, bump qty by 1
+          const existing = state.draft.items.find(row => row.catalogId === item.id);
+          if (existing) {
+            existing.qty = Number((Number(existing.qty) + 1).toFixed(2));
+            existing.total = Math.round(existing.qty * existing.rate);
+            renderBill([existing.id]);
+          } else {
+            const id = "i-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5);
+            state.draft.items.push({
+              id,
+              catalogId: item.id,
+              name: state.lang === "ur" ? item.ur : item.en,
+              qty: 1,
+              unit: item.unit,
+              rate: item.price,
+              total: item.price
+            });
+            renderBill([id]);
+          }
+        });
+      });
+    }
+
+    function renderBill(flashIds = []) {
+      document.getElementById("draft-bill-no").textContent = `#${state.draft.billNo}`;
+      const list = document.getElementById("bill-items-list");
+
+      if (!state.draft.items.length) {
+        list.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+            </div>
+            <div style="font-weight:700; color:var(--ink);">${t("empty_bill_title")}</div>
+            <div style="font-size:0.82rem; margin-top:2px;">${t("empty_bill_sub")}</div>
+          </div>`;
+      } else {
+        list.innerHTML = state.draft.items.map((it, idx) => {
+          const isFlash = flashIds.includes(it.id);
+          const unitOpts = Object.keys(UNIT_LABELS).map(u => `<option value="${u}" ${u === it.unit ? "selected" : ""}>${esc(unitLabel(u))}</option>`).join("");
+          return `
+            <div class="bill-row ${isFlash ? "flash" : ""}" data-id="${it.id}">
+              <div class="bill-row-main">
+                <div class="bill-row-name-wrap">
+                  <span class="row-num mono">${idx + 1}</span>
+                  <input type="text" class="row-name-input" value="${esc(it.name)}" data-field="name" />
+                </div>
+                <div class="row-controls">
+                  <div class="mini-box">
+                    <button type="button" class="qty-step" data-step="-1">−</button>
+                    <input type="number" step="0.05" min="0" class="mono" value="${fmtQty(it.qty)}" data-field="qty" />
+                    <button type="button" class="qty-step" data-step="1">+</button>
+                    <select data-field="unit">${unitOpts}</select>
+                  </div>
+                  <span class="times-x">×</span>
+                  <div class="mini-box">
+                    <input type="number" step="1" min="0" class="mono rate-input" value="${Math.round(it.rate)}" data-field="rate" />
+                  </div>
+                </div>
+              </div>
+              <div class="bill-row-side">
+                <div class="row-total mono">${fmtMoney(it.total)}</div>
+                <button type="button" class="icon-btn danger" data-remove="1" title="Remove">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                </button>
+              </div>
+            </div>`;
+        }).join("");
+
+        list.querySelectorAll(".bill-row").forEach(rowEl => {
+          const id = rowEl.dataset.id;
+          const it = state.draft.items.find(x => x.id === id);
+          if (!it) return;
+
+          rowEl.querySelector('[data-field="name"]').addEventListener("change", (e) => {
+            it.name = e.target.value.trim() || it.name;
+            updateTotalsAndReceipt();
+          });
+          rowEl.querySelector('[data-field="qty"]').addEventListener("input", (e) => {
+            it.qty = Math.max(0, parseFloat(e.target.value) || 0);
+            it.total = Math.round(it.qty * it.rate);
+            rowEl.querySelector(".row-total").textContent = fmtMoney(it.total);
+            updateTotalsAndReceipt();
+          });
+          rowEl.querySelector('[data-field="rate"]').addEventListener("input", (e) => {
+            it.rate = Math.max(0, parseFloat(e.target.value) || 0);
+            it.total = Math.round(it.qty * it.rate);
+            rowEl.querySelector(".row-total").textContent = fmtMoney(it.total);
+            updateTotalsAndReceipt();
+          });
+          rowEl.querySelector('[data-field="unit"]').addEventListener("change", (e) => {
+            it.unit = e.target.value;
+            updateTotalsAndReceipt();
+          });
+          rowEl.querySelectorAll(".qty-step").forEach(sb => {
+            sb.addEventListener("click", () => {
+              const delta = Number(sb.dataset.step);
+              const next = Math.max(0.25, Number((Number(it.qty) + delta).toFixed(2)));
+              it.qty = next;
+              it.total = Math.round(it.qty * it.rate);
+              renderBill();
+            });
+          });
+          rowEl.querySelector('[data-remove="1"]').addEventListener("click", () => {
+            state.undoSnapshot = JSON.parse(JSON.stringify(state.draft.items));
+            state.draft.items = state.draft.items.filter(x => x.id !== id);
+            renderBill();
+            showToast(state.lang === "ur" ? "آئٹم ہٹا دیا گیا" : "Item removed", true);
+          });
+        });
+      }
+
+      updateTotalsAndReceipt();
+    }
+
+    function updateTotalsAndReceipt() {
+      const { subtotal, discount, grandTotal, received } = computeDraftTotals();
+      document.getElementById("sum-count").textContent = state.draft.items.length;
+      document.getElementById("sum-sub").textContent = fmtMoney(subtotal);
+      document.getElementById("row-disc").style.display = discount > 0 ? "flex" : "none";
+      document.getElementById("sum-disc").textContent = `- ${fmtMoney(discount)}`;
+      document.getElementById("sum-grand").textContent = fmtMoney(grandTotal);
+
+      const showChange = received > 0 && grandTotal > 0;
+      document.getElementById("row-change").style.display = showChange ? "flex" : "none";
+      if (showChange) {
+        const diff = received - grandTotal;
+        document.getElementById("lbl-change-text").textContent = diff >= 0 ? t("lbl_change") : t("lbl_balance");
+        document.getElementById("sum-change").textContent = fmtMoney(Math.abs(diff));
+      }
+
+      const paper = document.getElementById("receipt-preview");
+      paper.classList.toggle("w80", String(state.settings.paperWidth) === "80");
+      document.getElementById("rc-width-badge").textContent = `${state.settings.paperWidth}mm`;
+      paper.innerHTML = buildReceiptHTML(currentDraftAsBill());
+    }
+
+    function updateHeldBadges() {
+      const n = state.held.length;
+      ["held-badge-desk", "held-badge-mob"].forEach(id => {
+        const el = document.getElementById(id);
+        el.style.display = n > 0 ? "inline-flex" : "none";
+        el.textContent = n;
+      });
+    }
+
+    function renderHeld() {
+      updateHeldBadges();
+      const el = document.getElementById("held-list");
+      if (!state.held.length) {
+        el.innerHTML = `<div class="card card-pad empty-state"><div style="font-weight:700;">${t("empty_held")}</div></div>`;
+        return;
+      }
+      el.innerHTML = state.held.map(h => `
+        <div class="record-card">
+          <div class="record-top">
+            <div>
+              <div class="record-title">
+                <span class="mono">#${h.billNo}</span>
+                <span>${esc(h.customerName || (state.lang === "ur" ? "گاہک" : "Walk-in Customer"))}</span>
+                <span class="pill udhar">${h.items.length} ${state.lang === "ur" ? "اشیاء" : "items"}</span>
+              </div>
+              <div class="record-sub">${fmtDateTime(h.savedAt)}</div>
+            </div>
+            <div class="mono" style="font-weight:700; font-size:1.05rem; color:var(--brand);">${fmtMoney(h.grandTotal)}</div>
+          </div>
+          <div style="font-size:0.82rem; color:var(--ink-muted);">
+            ${h.items.map(i => esc(i.name)).join("، ")}
+          </div>
+          <div class="record-actions">
+            <button type="button" class="btn btn-primary btn-sm" onclick="resumeHeld('${h.id}')">${state.lang === "ur" ? "دوبارہ کھولیں" : "Resume"}</button>
+            <button type="button" class="btn btn-danger-soft btn-sm" onclick="deleteHeld('${h.id}')">${state.lang === "ur" ? "حذف" : "Delete"}</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.resumeHeld = function(id) {
+      const idx = state.held.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const h = state.held[idx];
+      if (state.draft.items.length) {
+        holdCurrentBill(true);
+      }
+      state.draft = {
+        billNo: h.billNo,
+        customerName: h.customerName || "",
+        customerPhone: h.customerPhone || "",
+        payMethod: h.payMethod || "cash",
+        discount: h.discount || 0,
+        received: h.received || "",
+        items: h.items.map(x => ({ ...x }))
+      };
+      state.held.splice(idx, 1);
+      saveJSON(STORE_KEYS.held, state.held);
+      syncDraftInputs();
+      renderHeld();
+      renderBill();
+      switchTab("billing");
+      showToast(state.lang === "ur" ? "ہولڈ بل دوبارہ کھل گیا" : "Held bill resumed");
+    };
+
+    window.deleteHeld = function(id) {
+      state.held = state.held.filter(x => x.id !== id);
+      saveJSON(STORE_KEYS.held, state.held);
+      renderHeld();
+    };
+
+    function renderHistory() {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const todayBills = state.bills.filter(b => (b.createdAt || "").slice(0, 10) === todayStr);
+      const todaySales = todayBills.reduce((a, b) => a + Number(b.grandTotal || 0), 0);
+      const totalUdhar = state.bills.filter(b => b.payMethod === "udhar").reduce((a, b) => a + Number(b.grandTotal || 0), 0);
+
+      document.getElementById("kpi-sales").textContent = fmtMoney(todaySales);
+      document.getElementById("kpi-bills").textContent = todayBills.length;
+      document.getElementById("kpi-udhar").textContent = fmtMoney(totalUdhar);
+
+      const q = (document.getElementById("history-search").value || "").toLowerCase().trim();
+      const filtered = state.bills.filter(b => {
+        if (state.histFilter === "cash" && b.payMethod !== "cash") return false;
+        if (state.histFilter === "udhar" && b.payMethod !== "udhar") return false;
+        if (state.histFilter === "digital" && !["easypaisa", "jazzcash"].includes(b.payMethod)) return false;
+        if (!q) return true;
+        return String(b.billNo).includes(q)
+          || (b.customerName || "").toLowerCase().includes(q)
+          || b.items.some(i => i.name.toLowerCase().includes(q));
+      });
+
+      const el = document.getElementById("history-list");
+      if (!filtered.length) {
+        el.innerHTML = `<div class="card card-pad empty-state"><div style="font-weight:700;">${t("empty_hist")}</div></div>`;
+        return;
+      }
+
+      el.innerHTML = filtered.map(b => {
+        const pClass = b.payMethod === "udhar" ? "udhar" : (["easypaisa", "jazzcash"].includes(b.payMethod) ? "digital" : "cash");
+        return `
+          <div class="record-card">
+            <div class="record-top">
+              <div>
+                <div class="record-title">
+                  <span class="mono">#${b.billNo}</span>
+                  <span>${esc(b.customerName || (state.lang === "ur" ? "نقد گاہک" : "Walk-in"))}</span>
+                  <span class="pill ${pClass}">${esc(payLabel(b.payMethod))}</span>
+                </div>
+                <div class="record-sub">${fmtDateTime(b.createdAt)} • ${b.items.length} ${state.lang === "ur" ? "اشیاء" : "items"}</div>
+              </div>
+              <div class="mono" style="font-weight:700; font-size:1.08rem; color:var(--brand);">${fmtMoney(b.grandTotal)}</div>
+            </div>
+            <div class="record-actions">
+              <button type="button" class="btn btn-primary btn-sm" onclick="openHistoryReceipt('${b.id}')">${state.lang === "ur" ? "رسید / پرنٹ" : "Receipt / Print"}</button>
+              <button type="button" class="btn btn-whatsapp btn-sm" onclick="waHistory('${b.id}')">${state.lang === "ur" ? "واٹس ایپ" : "WhatsApp"}</button>
+              ${b.payMethod === "udhar" ? `<button type="button" class="btn btn-soft btn-sm" onclick="markPaid('${b.id}')">${state.lang === "ur" ? "وصول ہو گیا ✓" : "Mark Paid ✓"}</button>` : ""}
+              <button type="button" class="btn btn-danger-soft btn-sm" onclick="deleteHistory('${b.id}')">${state.lang === "ur" ? "حذف" : "Delete"}</button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    window.openHistoryReceipt = function(id) {
+      const b = state.bills.find(x => x.id === id);
+      if (!b) return;
+      document.getElementById("rm-title").textContent = `${state.lang === "ur" ? "بل رسید" : "Receipt"} #${b.billNo}`;
+      const paper = document.getElementById("rm-paper");
+      paper.classList.toggle("w80", String(state.settings.paperWidth) === "80");
+      paper.innerHTML = buildReceiptHTML(b);
+
+      document.getElementById("rm-bt-print").onclick = () => printViaBluetooth(b);
+      document.getElementById("rm-sys-print").onclick = () => printViaSystem(b);
+      document.getElementById("rm-wa").onclick = () => shareWhatsApp(b);
+      document.getElementById("rm-png").onclick = () => downloadReceiptPNG(b);
+      document.getElementById("receipt-modal").classList.add("open");
+    };
+
+    window.waHistory = function(id) {
+      const b = state.bills.find(x => x.id === id);
+      if (b) shareWhatsApp(b);
+    };
+
+    window.markPaid = function(id) {
+      const b = state.bills.find(x => x.id === id);
+      if (!b) return;
+      b.payMethod = "cash";
+      saveJSON(STORE_KEYS.bills, state.bills);
+      renderHistory();
+      showToast(state.lang === "ur" ? "ادھار وصول شدہ (نقد) میں تبدیل ہو گیا" : "Marked as Cash Paid");
+    };
+
+    window.deleteHistory = function(id) {
+      state.bills = state.bills.filter(x => x.id !== id);
+      saveJSON(STORE_KEYS.bills, state.bills);
+      renderHistory();
+    };
+
+    function renderCatalog() {
+      const q = (document.getElementById("cat-search").value || "").toLowerCase().trim();
+      const filtered = state.catalog.filter(it => {
+        if (!q) return true;
+        return it.ur.toLowerCase().includes(q)
+          || it.en.toLowerCase().includes(q)
+          || (it.aliases || []).some(a => a.toLowerCase().includes(q));
+      });
+      const el = document.getElementById("catalog-grid");
+      el.innerHTML = filtered.map(it => `
+        <div class="cat-card">
+          <div style="min-width:0;">
+            <div class="cat-name">${esc(state.lang === "ur" ? it.ur : it.en)}</div>
+            <div class="cat-meta">${esc(state.lang === "ur" ? it.en : it.ur)} • ${esc(unitLabel(it.unit))}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span class="cat-price mono">${fmtMoney(it.price)}</span>
+            <button type="button" class="icon-btn" onclick="openEditCatalog('${it.id}')" title="Edit">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.openEditCatalog = function(id) {
+      const it = state.catalog.find(x => x.id === id);
+      if (!it) return;
+      document.getElementById("cat-modal-title").textContent = state.lang === "ur" ? "آئٹم ریٹ تبدیل کریں" : "Edit Item";
+      document.getElementById("c-id").value = it.id;
+      document.getElementById("c-name-ur").value = it.ur;
+      document.getElementById("c-name-en").value = it.en;
+      document.getElementById("c-price").value = it.price;
+      document.getElementById("c-unit").value = it.unit;
+      document.getElementById("c-aliases").value = (it.aliases || []).join(", ");
+      document.getElementById("c-delete-btn").style.display = "inline-flex";
+      document.getElementById("cat-modal").classList.add("open");
+    };
+
+    /* =========================================================
+       8. ACTIONS & EVENTS
+       ========================================================= */
+    function switchTab(tab) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-" + tab).classList.add("active");
+      document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      if (tab === "held") renderHeld();
+      if (tab === "history") renderHistory();
+      if (tab === "catalog") renderCatalog();
+    }
+
+    document.querySelectorAll("[data-tab]").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    function syncDraftInputs() {
+      document.getElementById("cust-name").value = state.draft.customerName;
+      document.getElementById("cust-phone").value = state.draft.customerPhone;
+      document.getElementById("discount-input").value = state.draft.discount || 0;
+      document.getElementById("received-input").value = state.draft.received;
+      document.querySelectorAll("#pay-pills .pay-pill").forEach(p => p.classList.toggle("active", p.dataset.pay === state.draft.payMethod));
+    }
+
+    function resetDraft() {
+      state.draft = {
+        billNo: state.counter,
+        customerName: "",
+        customerPhone: "",
+        payMethod: "cash",
+        discount: 0,
+        received: "",
+        items: []
+      };
+      syncDraftInputs();
+      renderBill();
+    }
+
+    function saveCurrentBill() {
+      if (!state.draft.items.length) {
+        showToast(state.lang === "ur" ? "بل خالی ہے — پہلے آئٹم شامل کریں" : "Bill is empty — add items first");
+        return null;
+      }
+      const bill = currentDraftAsBill();
+      bill.id = "b-" + Date.now();
+      state.bills.unshift(bill);
+      saveJSON(STORE_KEYS.bills, state.bills);
+
+      state.counter = Math.max(state.counter + 1, Number(bill.billNo) + 1);
+      saveJSON(STORE_KEYS.counter, state.counter);
+      resetDraft();
+      return bill;
+    }
+
+    function holdCurrentBill(silent = false) {
+      if (!state.draft.items.length) {
+        if (!silent) showToast(state.lang === "ur" ? "ہولڈ کرنے کے لیے آئٹم شامل کریں" : "Add items to hold bill");
+        return;
+      }
+      const h = currentDraftAsBill();
+      h.id = "h-" + Date.now();
+      h.savedAt = new Date().toISOString();
+      state.held.unshift(h);
+      saveJSON(STORE_KEYS.held, state.held);
+      state.counter += 1;
+      saveJSON(STORE_KEYS.counter, state.counter);
+      resetDraft();
+      updateHeldBadges();
+      if (!silent) showToast(state.lang === "ur" ? `بل #${h.billNo} ہولڈ ہو گیا` : `Bill #${h.billNo} held`);
+    }
+
+    document.getElementById("cust-name").addEventListener("input", e => { state.draft.customerName = e.target.value; updateTotalsAndReceipt(); });
+    document.getElementById("cust-phone").addEventListener("input", e => { state.draft.customerPhone = e.target.value; });
+    document.getElementById("discount-input").addEventListener("input", e => { state.draft.discount = e.target.value; updateTotalsAndReceipt(); });
+    document.getElementById("received-input").addEventListener("input", e => { state.draft.received = e.target.value; updateTotalsAndReceipt(); });
+
+    document.querySelectorAll("#pay-pills .pay-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.draft.payMethod = btn.dataset.pay;
+        document.querySelectorAll("#pay-pills .pay-pill").forEach(p => p.classList.toggle("active", p === btn));
+        updateTotalsAndReceipt();
+      });
+    });
+
+    document.getElementById("manual-add-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("m-name").value.trim();
+      const qty = Math.max(0.01, parseFloat(document.getElementById("m-qty").value) || 1);
+      const rate = Math.max(0, parseFloat(document.getElementById("m-rate").value) || 0);
+      if (!name) return;
+      const match = findCatalogMatch(name);
+      const finalRate = rate > 0 ? rate : (match ? match.item.price : 0);
+      const unit = match ? match.item.unit : "pcs";
+      const id = "i-" + Date.now();
+      state.draft.items.push({ id, name, qty, unit, rate: finalRate, total: Math.round(qty * finalRate) });
+      document.getElementById("m-name").value = "";
+      document.getElementById("m-qty").value = "1";
+      document.getElementById("m-rate").value = "";
+      renderBill([id]);
+    });
+
+    document.getElementById("btn-save-only").addEventListener("click", () => {
+      const b = saveCurrentBill();
+      if (b) showToast(state.lang === "ur" ? `بل #${b.billNo} محفوظ ہو گیا` : `Bill #${b.billNo} saved`);
+    });
+
+    document.getElementById("btn-save-print").addEventListener("click", async () => {
+      const b = saveCurrentBill();
+      if (!b) return;
+      if (btCharacteristic) {
+        await printViaBluetooth(b);
+      } else {
+        printViaSystem(b);
+        showToast(state.lang === "ur" ? `بل #${b.billNo} محفوظ ہو گیا` : `Bill #${b.billNo} saved`);
+      }
+    });
+
+    document.getElementById("btn-hold").addEventListener("click", () => holdCurrentBill(false));
+    document.getElementById("btn-whatsapp").addEventListener("click", () => shareWhatsApp(currentDraftAsBill()));
+    document.getElementById("btn-clear").addEventListener("click", () => {
+      if (!state.draft.items.length) return;
+      state.undoSnapshot = JSON.parse(JSON.stringify(state.draft.items));
+      resetDraft();
+      showToast(state.lang === "ur" ? "نیا بل شروع ہو گیا" : "Cleared for new bill", true);
+    });
+
+    // Receipt preview actions
+    document.getElementById("btn-bt-print-now").addEventListener("click", () => printViaBluetooth(currentDraftAsBill()));
+    document.getElementById("btn-sys-print").addEventListener("click", () => printViaSystem(currentDraftAsBill()));
+    document.getElementById("btn-download-png").addEventListener("click", () => downloadReceiptPNG(currentDraftAsBill()));
+    document.getElementById("btn-rawbt").addEventListener("click", () => shareViaRawBT(currentDraftAsBill()));
+
+    // Bluetooth Header & Settings buttons
+    document.getElementById("bt-status-btn").addEventListener("click", () => {
+      if (btCharacteristic) switchTab("settings");
+      else connectBluetoothPrinter();
+    });
+    document.getElementById("btn-connect-bt").addEventListener("click", connectBluetoothPrinter);
+    document.getElementById("btn-disconnect-bt").addEventListener("click", disconnectBluetoothPrinter);
+    document.getElementById("btn-test-print").addEventListener("click", () => {
+      const demo = {
+        billNo: "TEST",
+        createdAt: new Date().toISOString(),
+        customerName: state.lang === "ur" ? "ٹیسٹ گاہک" : "Test Customer",
+        payMethod: "cash",
+        discount: 0,
+        received: 200,
+        items: [{ name: state.lang === "ur" ? "چینی (ٹیسٹ)" : "Sugar (Test)", qty: 1, unit: "kg", rate: 155, total: 155 }],
+        subtotal: 155,
+        grandTotal: 155
+      };
+      printViaBluetooth(demo);
+    });
+
+    // History Filters
+    document.getElementById("history-search").addEventListener("input", renderHistory);
+    document.querySelectorAll("#hist-filters .pay-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.histFilter = btn.dataset.filter;
+        document.querySelectorAll("#hist-filters .pay-pill").forEach(p => p.classList.toggle("active", p === btn));
+        renderHistory();
+      });
+    });
+
+    // Catalog Modal
+    document.getElementById("cat-search").addEventListener("input", renderCatalog);
+    document.getElementById("btn-open-add-cat").addEventListener("click", () => {
+      document.getElementById("cat-modal-title").textContent = state.lang === "ur" ? "نیا آئٹم شامل کریں" : "Add New Item";
+      document.getElementById("c-id").value = "";
+      document.getElementById("cat-form").reset();
+      document.getElementById("c-delete-btn").style.display = "none";
+      document.getElementById("cat-modal").classList.add("open");
+    });
+
+    document.getElementById("cat-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = document.getElementById("c-id").value;
+      const obj = {
+        id: id || "c-" + Date.now(),
+        ur: document.getElementById("c-name-ur").value.trim(),
+        en: document.getElementById("c-name-en").value.trim(),
+        price: Math.max(0, Math.round(Number(document.getElementById("c-price").value) || 0)),
+        unit: document.getElementById("c-unit").value,
+        quick: true,
+        aliases: document.getElementById("c-aliases").value.split(",").map(x => x.trim()).filter(Boolean)
+      };
+      if (id) {
+        const idx = state.catalog.findIndex(x => x.id === id);
+        if (idx >= 0) state.catalog[idx] = { ...state.catalog[idx], ...obj };
+      } else {
+        state.catalog.unshift(obj);
+      }
+      saveJSON(STORE_KEYS.catalog, state.catalog);
+      closeModal("cat-modal");
+      renderCatalog();
+      renderQuickGrid();
+      showToast(state.lang === "ur" ? "ریٹ لسٹ اپ ڈیٹ ہو گئی" : "Rate list updated");
+    });
+
+    document.getElementById("c-delete-btn").addEventListener("click", () => {
+      const id = document.getElementById("c-id").value;
+      state.catalog = state.catalog.filter(x => x.id !== id);
+      saveJSON(STORE_KEYS.catalog, state.catalog);
+      closeModal("cat-modal");
+      renderCatalog();
+      renderQuickGrid();
+    });
+
+    // Settings
+    function syncSettingsInputs() {
+      document.getElementById("s-shop-ur").value = state.settings.shopUr;
+      document.getElementById("s-shop-en").value = state.settings.shopEn;
+      document.getElementById("s-phone").value = state.settings.phone;
+      document.getElementById("s-phone2").value = state.settings.phone2 || "";
+      document.getElementById("s-currency").value = state.settings.currency;
+      document.getElementById("s-address").value = state.settings.address;
+      document.getElementById("s-footer").value = state.settings.footer;
+      document.getElementById("s-paper-width").value = state.settings.paperWidth;
+      document.getElementById("s-print-mode").value = state.settings.printMode;
+      document.getElementById("voice-lang").value = state.settings.voiceLang || "ur-PK";
+    }
+
+    document.getElementById("btn-save-settings").addEventListener("click", () => {
+      state.settings.shopUr = document.getElementById("s-shop-ur").value.trim() || DEFAULT_SETTINGS.shopUr;
+      state.settings.shopEn = document.getElementById("s-shop-en").value.trim() || DEFAULT_SETTINGS.shopEn;
+      state.settings.phone = document.getElementById("s-phone").value.trim();
+      state.settings.phone2 = document.getElementById("s-phone2").value.trim();
+      state.settings.currency = document.getElementById("s-currency").value.trim() || "Rs";
+      state.settings.address = document.getElementById("s-address").value.trim();
+      state.settings.footer = document.getElementById("s-footer").value.trim();
+      state.settings.paperWidth = document.getElementById("s-paper-width").value;
+      state.settings.printMode = document.getElementById("s-print-mode").value;
+      saveJSON(STORE_KEYS.settings, state.settings);
+      document.getElementById("hdr-title").textContent = state.lang === "ur" ? state.settings.shopUr : state.settings.shopEn;
+      updateTotalsAndReceipt();
+      showToast(state.lang === "ur" ? "سیٹنگز محفوظ ہو گئیں!" : "Settings saved!");
+    });
+
+    document.getElementById("s-paper-width").addEventListener("change", (e) => {
+      state.settings.paperWidth = e.target.value;
+      saveJSON(STORE_KEYS.settings, state.settings);
+      updateTotalsAndReceipt();
+    });
+
+    document.getElementById("s-print-mode").addEventListener("change", (e) => {
+      state.settings.printMode = e.target.value;
+      saveJSON(STORE_KEYS.settings, state.settings);
+    });
+
+    // Backup Export/Import
+    document.getElementById("btn-export-json").addEventListener("click", () => {
+      const payload = JSON.stringify({
+        exportedAt: new Date().toISOString(),
+        settings: state.settings,
+        catalog: state.catalog,
+        bills: state.bills,
+        held: state.held,
+        counter: state.counter
+      }, null, 2);
+      const blob = new Blob([payload], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `aasan-parchi-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast(state.lang === "ur" ? "بیک اپ فائل ڈاؤن لوڈ ہو گئی" : "Backup exported");
+    });
+
+    document.getElementById("import-file").addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (data.settings) { state.settings = Object.assign({}, DEFAULT_SETTINGS, data.settings); saveJSON(STORE_KEYS.settings, state.settings); }
+          if (Array.isArray(data.catalog)) { state.catalog = data.catalog; saveJSON(STORE_KEYS.catalog, state.catalog); }
+          if (Array.isArray(data.bills)) { state.bills = data.bills; saveJSON(STORE_KEYS.bills, state.bills); }
+          if (Array.isArray(data.held)) { state.held = data.held; saveJSON(STORE_KEYS.held, state.held); }
+          if (data.counter) { state.counter = Number(data.counter); saveJSON(STORE_KEYS.counter, state.counter); }
+          syncSettingsInputs();
+          renderQuickGrid();
+          renderBill();
+          renderHeld();
+          renderHistory();
+          showToast(state.lang === "ur" ? "بیک اپ بحال ہو گیا!" : "Backup restored!");
+        } catch {
+          showToast(state.lang === "ur" ? "غلط بیک اپ فائل" : "Invalid backup file");
+        }
+      };
+      reader.readAsText(f);
+    });
+
+    document.getElementById("btn-reset-demo").addEventListener("click", () => {
+      state.catalog = JSON.parse(JSON.stringify(DEFAULT_CATALOG));
+      saveJSON(STORE_KEYS.catalog, state.catalog);
+      renderQuickGrid();
+      renderCatalog();
+      showToast(state.lang === "ur" ? "ریٹ لسٹ ڈیفالٹ پر بحال ہو گئی" : "Default rate list restored");
+    });
+
+    // Language toggle
+    function applyLanguage(lang) {
+      state.lang = lang;
+      const isUr = lang === "ur";
+      document.documentElement.lang = isUr ? "ur" : "en";
+      document.documentElement.dir = isUr ? "rtl" : "ltr";
+      document.getElementById("lang-toggle").textContent = isUr ? "EN" : "اردو";
+      document.getElementById("hdr-title").textContent = isUr ? state.settings.shopUr : state.settings.shopEn;
+      document.getElementById("hdr-sub").textContent = t("hdr_sub");
+      document.getElementById("draft-title").textContent = t("draft_title");
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.getAttribute("data-i18n");
+        if (k === "printer_tip") el.innerHTML = t(k);
+        else el.textContent = t(k);
+      });
+      document.querySelectorAll("[data-i18n-ph]").forEach(el => {
+        el.placeholder = t(el.getAttribute("data-i18n-ph"));
+      });
+
+      updateBtUI();
+      renderQuickGrid();
+      renderBill();
+      renderHeld();
+      renderHistory();
+      renderCatalog();
+    }
+
+    document.getElementById("lang-toggle").addEventListener("click", () => {
+      applyLanguage(state.lang === "ur" ? "en" : "ur");
+    });
+
+    window.closeModal = function(id) {
+      document.getElementById(id).classList.remove("open");
+    };
+
+    document.querySelectorAll(".modal-backdrop").forEach(m => {
+      m.addEventListener("click", (e) => {
+        if (e.target === m) m.classList.remove("open");
+      });
+    });
+
+    let toastTimer = null;
+    function showToast(msg, allowUndo = false) {
+      const el = document.getElementById("toast");
+      document.getElementById("toast-msg").textContent = msg;
+      const undoBtn = document.getElementById("toast-undo");
+      undoBtn.style.display = allowUndo && state.undoSnapshot ? "inline" : "none";
+      undoBtn.textContent = t("undo");
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), allowUndo ? 4000 : 2800);
+    }
+
+    document.getElementById("toast-undo").addEventListener("click", () => {
+      if (state.undoSnapshot) {
+        state.draft.items = state.undoSnapshot;
+        state.undoSnapshot = null;
+        renderBill();
+        document.getElementById("toast").classList.remove("show");
+      }
+    });
+
+    // Init App
+    syncSettingsInputs();
+    syncDraftInputs();
+    applyLanguage("ur");
+    updateHeldBadges();
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
+    }
+  </script>
+</body>
+</html>
