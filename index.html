@@ -2085,7 +2085,7 @@
       { id: "c1", cat: "kiryana", ur: "چینی", en: "Sugar", price: 155, unit: "kg", quick: true, aliases: ["چینی", "cheeni", "chini", "sugar"] },
       { id: "c2", cat: "kiryana", ur: "آٹا", en: "Flour (Atta)", price: 105, unit: "kg", quick: true, aliases: ["آٹا", "اٹا", "atta", "aata", "flour", "chakki atta"] },
       { id: "c3", cat: "kiryana", ur: "گھی", en: "Banaspati Ghee", price: 540, unit: "kg", quick: true, aliases: ["گھی", "ghee", "banaspati", "dalda"] },
-      { id: "c4", cat: "kiryana", ur: "کوکنگ آئل", en: "Cooking Oil", price: 560, unit: "L", quick: true, aliases: ["کوکنگ آئل", "تیل", "oil", "cooking oil", "tel", "mezan"] },
+      { id: "c4", cat: "kiryana", ur: "کوکنگ آئل", en: "Cooking Oil", price: 560, unit: "L", quick: true, aliases: ["کوکنگ آئل", "آئل", "ائل", "تیل", "oil", "cooking oil", "tel"] },
       { id: "c5", cat: "kiryana", ur: "دودھ", en: "Milk", price: 220, unit: "L", quick: true, aliases: ["دودھ", "doodh", "dudh", "milk", "olpers", "milk pack"] },
       { id: "c6", cat: "kiryana", ur: "انڈے", en: "Eggs", price: 360, unit: "dzn", quick: true, aliases: ["انڈے", "انڈہ", "انڈا", "ande", "anda", "eggs", "egg"] },
       { id: "c7", cat: "kiryana", ur: "چاول باسمتی", en: "Basmati Rice", price: 320, unit: "kg", quick: true, aliases: ["چاول باسمتی", "چاول", "باسمتی", "chawal", "rice", "basmati"] },
@@ -2397,8 +2397,12 @@
       let s = String(raw || "");
       // Convert Urdu/Arabic digits to ASCII
       s = s.replace(/[۰-۹٠-٩]/g, ch => URDU_DIGITS[ch] || ch);
-      // Normalize Arabic/Urdu variants
+      // Normalize Arabic/Urdu variants & common Google Urdu STT spellings
       s = s.replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/ۃ/g, "ہ");
+      s = s.replace(/(^|\s)ائل(?=\s|$)/g, "$1آئل");
+      s = s.replace(/(^|\s)ایٹم(?=\s|$)/g, "$1آئٹم");
+      // Unstick glued Urdu unit prefixes e.g. "کلودال" -> "کلو دال", "گرامبادام" -> "گرام بادام"
+      s = s.replace(/(^|\s)(کلوگرام|کلو|گرام|لیٹر|لٹر|پیکٹ|درجن|بوتل|تولہ|ماشہ|عدد)(?=[\u0600-\u06FF])/g, "$1$2 ");
       // Normalize commas & punctuation
       s = s.replace(/[،؛;۔]/g, ",");
       // Handle "تین پاؤ" / "teen pao" -> 0.75 kg
@@ -2416,7 +2420,14 @@
       s = s.replace(/\s+(اور|پھر|and|plus|aur|phir|bhi)\s+/gi, " , ");
       // Attach number glued to unit like "2kg" -> "2 kg", "500g" -> "500 g"
       s = s.replace(/(\d+(?:\.\d+)?)(kg|kilo|g|gm|l|ltr|ml|dzn|pkt|pcs|btl)\b/gi, "$1 $2");
-      return s.trim();
+      // Collapse accidental consecutive duplicate speech words like "کشمیر کشمیر" -> "کشمیر"
+      s = s.replace(/\s+/g, " ").trim();
+      const dedup = [];
+      for (const w of s.split(" ")) {
+        if (w !== "," && dedup.length && dedup[dedup.length - 1] === w && !/^\d/.test(w)) continue;
+        dedup.push(w);
+      }
+      return dedup.join(" ").trim();
     }
 
     function wordsToNumbers(tokens) {
@@ -2510,7 +2521,10 @@
       return best ? { item: best, score: bestScore } : null;
     }
 
-    // Split a single comma-less run like "2 kilo cheeni 1 kilo atta 1 dozen ande"
+    // Split a single comma-less run like:
+    // "2 kilo cheeni 1 kilo atta 1 dozen ande"
+    // "1 kilo kashmir oil 2 ponds face wash"
+    // "double steam chawal kilo daal moong"
     function splitUnpunctuatedSegments(normText) {
       const rough = normText.split(/[,\n]+/).map(s => s.trim()).filter(Boolean);
       const segments = [];
@@ -2519,25 +2533,54 @@
         const rawTokens = chunk.split(/\s+/).filter(Boolean);
         const tokens = wordsToNumbers(rawTokens);
 
-        // Find split points where a new qty + unit begins AFTER we already have a word
         let start = 0;
         let seenWord = false;
         let lastWasPriceWord = false;
 
         for (let i = 0; i < tokens.length; i++) {
           const tk = tokens[i];
+          const prev = i > start ? tokens[i - 1] : null;
           const next = tokens[i + 1];
+          const prevLw = prev && prev.type === "word" ? prev.raw.toLowerCase() : "";
+          const prevIsRateMarker = UNIT_RATE_MARKERS.has(prevLw);
+          const prevIsPossessive = prevLw === "کے" || prevLw === "کی" || prevLw === "کا" || prevLw === "ke" || prevLw === "ki" || prevLw === "ka";
+          const nextLw = next && next.type === "word" ? next.raw.toLowerCase() : "";
+
           const isNumUnit = tk.type === "num" && next && next.type === "word" && detectUnit(next.raw) !== null;
-          if (isNumUnit && seenWord && !lastWasPriceWord) {
+          // New item starting with bare count + product word (e.g. "2 پونڈز فیس واش" after "کشمیر آئل")
+          const isNumNewItem = tk.type === "num"
+            && seenWord
+            && !lastWasPriceWord
+            && !prevIsRateMarker
+            && !prevIsPossessive
+            && tk.val < 50
+            && next && next.type === "word"
+            && !PRICE_MARKERS.has(nextLw)
+            && !TOTAL_MARKERS.has(nextLw)
+            && !UNIT_RATE_MARKERS.has(nextLw)
+            && !FILLER_WORDS.has(nextLw);
+          // New item starting with bare unit word without preceding number (e.g. "چاول کلو دال مونگ")
+          const isBareUnitStart = tk.type === "word"
+            && detectUnit(tk.raw) !== null
+            && seenWord
+            && !prevIsRateMarker
+            && (!prev || prev.type !== "num")
+            && next && next.type === "word"
+            && !PRICE_MARKERS.has(nextLw)
+            && !FILLER_WORDS.has(nextLw);
+
+          if ((isNumUnit && seenWord && !lastWasPriceWord) || isNumNewItem || isBareUnitStart) {
             segments.push(tokens.slice(start, i));
             start = i;
             seenWord = false;
+            lastWasPriceWord = false;
           }
+
           if (tk.type === "word") {
             const lw = tk.raw.toLowerCase();
-            if (PRICE_MARKERS.has(lw)) {
+            if (PRICE_MARKERS.has(lw) || TOTAL_MARKERS.has(lw)) {
               lastWasPriceWord = true;
-            } else if (!detectUnit(lw) && !FILLER_WORDS.has(lw)) {
+            } else if (!detectUnit(lw) && !FILLER_WORDS.has(lw) && !UNIT_RATE_MARKERS.has(lw)) {
               seenWord = true;
               lastWasPriceWord = false;
             }
@@ -3476,7 +3519,7 @@
             <tr>
               <td>
                 <div style="font-weight:700;">${esc(it.name)}</div>
-                <div style="font-size:0.71rem; color:#444;" class="mono">${fmtQty(it.qty)} ${esc(unitLabel(it.unit))} × ${Math.round(it.rate)}</div>
+                <div style="font-size:0.71rem; color:#444; direction:ltr; unicode-bidi:isolate; display:inline-flex; gap:3px; align-items:center;"><span class="mono">${fmtQty(it.qty)}</span><span>${esc(unitLabel(it.unit))}</span><span>×</span><span class="mono">${Math.round(it.rate)}</span></div>
               </td>
               <td class="mono" style="font-weight:700;">${Math.round(it.total)}</td>
             </tr>`).join("")
