@@ -739,6 +739,28 @@
       font-weight: 600;
     }
 
+    .mode-toggle-btn {
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+    .mode-toggle-btn:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+    .mode-toggle-btn.is-total {
+      background: var(--accent-soft);
+      border-color: #e6b47a;
+      color: var(--accent);
+    }
+
     .bill-row-side {
       display: flex;
       flex-direction: column;
@@ -1473,10 +1495,10 @@
             </form>
 
             <div class="sample-chips" id="sample-chips">
-              <button type="button" class="sample-chip" data-sample="2 کلو چینی 155، 1 لیٹر دودھ 220، آدھا کلو دال مونگ">2 کلو چینی + دودھ + دال</button>
-              <button type="button" class="sample-chip" data-sample="10 kilo atta, 2 packet chai patti, 1 dozen ande 360">آٹا + چائے + انڈے</button>
-              <button type="button" class="sample-chip" data-sample="3 عدد صابن 120 اور 1 بوتل تیل 560">3 صابن + تیل</button>
-              <button type="button" class="sample-chip" data-sample="200 روپے کی چینی">200 روپے کی چینی</button>
+              <button type="button" class="sample-chip" data-sample="5 کلو کشمیر گھی کے 2500 روپے">5 کلو کشمیر گھی (ٹوٹل 2500)</button>
+              <button type="button" class="sample-chip" data-sample="2 کلو چینی 155، 1 لیٹر دودھ 220، آدھا کلو دال مونگ">چینی + دودھ + دال</button>
+              <button type="button" class="sample-chip" data-sample="50 گرام بادام 180، 1 عدد فیس واش 450">بادام 50g + فیس واش</button>
+              <button type="button" class="sample-chip" data-sample="2 کلو چاول 600، 1 درجن انڈے 360">چاول + انڈے</button>
             </div>
           </div>
 
@@ -1651,8 +1673,14 @@
     <!-- CATALOG / RATE LIST VIEW -->
     <section class="view" id="view-catalog">
       <div class="toolbar">
-        <input type="search" class="input" id="cat-search" data-i18n-ph="cat_search_ph" placeholder="آئٹم تلاش کریں (چینی، آٹا، cheeni...)" />
+        <input type="search" class="input" id="cat-search" data-i18n-ph="cat_search_ph" placeholder="آئٹم تلاش کریں (چینی، بادام، کریم...)" />
         <button type="button" class="btn btn-primary btn-sm" id="btn-open-add-cat" data-i18n="btn_add_item">+ نیا آئٹم</button>
+      </div>
+      <div class="filter-pills" id="cat-filters" style="margin-bottom:12px;">
+        <button type="button" class="pay-pill active" data-cat="all" id="cf-all">سب</button>
+        <button type="button" class="pay-pill" data-cat="kiryana" id="cf-kiryana">کریانہ</button>
+        <button type="button" class="pay-pill" data-cat="pansar" id="cf-pansar">پنسار</button>
+        <button type="button" class="pay-pill" data-cat="cosmetic" id="cf-cosmetic">کاسمیٹک</button>
       </div>
       <div class="catalog-grid" id="catalog-grid"></div>
     </section>
@@ -1807,6 +1835,8 @@
             <select class="input" id="c-unit">
               <option value="kg">کلو (kg)</option>
               <option value="g">گرام (g)</option>
+              <option value="tola">تولہ (tola)</option>
+              <option value="masha">ماشہ (masha)</option>
               <option value="L">لیٹر (L)</option>
               <option value="pkt">پیکٹ (pkt)</option>
               <option value="pcs">عدد (pcs)</option>
@@ -1814,6 +1844,14 @@
               <option value="btl">بوتل (btl)</option>
               <option value="box">ڈبہ (box)</option>
               <option value="bag">تھیلا (bag)</option>
+            </select>
+          </div>
+          <div class="form-full">
+            <label class="label" for="c-cat">کیٹیگری (شعبہ)</label>
+            <select class="input" id="c-cat">
+              <option value="kiryana">کریانہ / گروسری</option>
+              <option value="pansar">پنسار / خشک میوہ و مصالحہ</option>
+              <option value="cosmetic">کاسمیٹک / پرسنل کیئر</option>
             </select>
           </div>
           <div class="form-full">
@@ -2021,6 +2059,8 @@
     const UNIT_LABELS = {
       kg: { ur: "کلو", en: "kg" },
       g: { ur: "گرام", en: "g" },
+      tola: { ur: "تولہ", en: "tola" },
+      masha: { ur: "ماشہ", en: "masha" },
       L: { ur: "لیٹر", en: "L" },
       ml: { ur: "ملی", en: "ml" },
       pkt: { ur: "پیکٹ", en: "pkt" },
@@ -2031,45 +2071,111 @@
       bag: { ur: "تھیلا", en: "bag" }
     };
 
+    const CAT_LABELS = {
+      kiryana: { ur: "کریانہ", en: "Grocery" },
+      pansar: { ur: "پنسار", en: "Pansar" },
+      cosmetic: { ur: "کاسمیٹک", en: "Cosmetics" }
+    };
+
     /* =========================================================
-       2. DEFAULT PAKISTANI GROCERY CATALOG (Editable PKR Rates)
+       2. DEFAULT PAKISTANI CATALOG (Kiryana + Pansar + Cosmetics)
        ========================================================= */
     const DEFAULT_CATALOG = [
-      { id: "c1", ur: "چینی", en: "Sugar", price: 155, unit: "kg", quick: true, aliases: ["چینی", "cheeni", "chini", "sugar"] },
-      { id: "c2", ur: "آٹا", en: "Flour (Atta)", price: 105, unit: "kg", quick: true, aliases: ["آٹا", "اٹا", "atta", "aata", "flour", "chakki atta"] },
-      { id: "c3", ur: "گھی", en: "Banaspati Ghee", price: 540, unit: "kg", quick: true, aliases: ["گھی", "ghee", "banaspati", "dalda"] },
-      { id: "c4", ur: "کوکنگ آئل", en: "Cooking Oil", price: 560, unit: "L", quick: true, aliases: ["کوکنگ آئل", "آئل", "تیل", "oil", "cooking oil", "tel", "mezan"] },
-      { id: "c5", ur: "دودھ", en: "Milk", price: 220, unit: "L", quick: true, aliases: ["دودھ", "doodh", "dudh", "milk", "olpers", "milk pack"] },
-      { id: "c6", ur: "انڈے", en: "Eggs", price: 360, unit: "dzn", quick: true, aliases: ["انڈے", "انڈہ", "انڈا", "ande", "anda", "eggs", "egg"] },
-      { id: "c7", ur: "چاول باسمتی", en: "Basmati Rice", price: 320, unit: "kg", quick: true, aliases: ["چاول باسمتی", "چاول", "باسمتی", "chawal", "rice", "basmati"] },
-      { id: "c8", ur: "دال مونگ", en: "Daal Moong", price: 360, unit: "kg", quick: true, aliases: ["دال مونگ", "مونگ دال", "مونگ", "daal moong", "dal moong", "moong"] },
-      { id: "c9", ur: "دال چنا", en: "Daal Chana", price: 310, unit: "kg", quick: true, aliases: ["دال چنا", "چنا دال", "daal chana", "dal chana"] },
-      { id: "c10", ur: "دال مسور", en: "Daal Masoor", price: 330, unit: "kg", quick: false, aliases: ["دال مسور", "مسور دال", "daal masoor", "dal masoor", "masoor"] },
-      { id: "c11", ur: "دال ماش", en: "Daal Mash", price: 480, unit: "kg", quick: false, aliases: ["دال ماش", "ماش دال", "daal mash", "dal mash", "mash"] },
-      { id: "c12", ur: "چائے پتی", en: "Tea (Patti)", price: 480, unit: "pkt", quick: true, aliases: ["چائے پتی", "چائے", "پتی", "chai patti", "chai", "patti", "tea", "tapal", "lipton"] },
-      { id: "c13", ur: "بریڈ", en: "Bread", price: 150, unit: "pcs", quick: true, aliases: ["بریڈ", "ڈبل روٹی", "bread", "double roti", "dawn bread"] },
-      { id: "c14", ur: "دہی", en: "Yogurt", price: 240, unit: "kg", quick: false, aliases: ["دہی", "dahi", "yogurt", "curd"] },
-      { id: "c15", ur: "نمک", en: "Salt", price: 60, unit: "pkt", quick: true, aliases: ["نمک", "namak", "salt"] },
-      { id: "c16", ur: "لال مرچ", en: "Red Chilli", price: 180, unit: "pkt", quick: false, aliases: ["لال مرچ", "سرخ مرچ", "مرچ", "lal mirch", "mirch", "chilli"] },
-      { id: "c17", ur: "ہلدی", en: "Turmeric", price: 120, unit: "pkt", quick: false, aliases: ["ہلدی", "haldi", "turmeric"] },
-      { id: "c18", ur: "زیرہ", en: "Cumin (Zeera)", price: 260, unit: "pkt", quick: false, aliases: ["زیرہ", "zeera", "zira", "cumin"] },
-      { id: "c19", ur: "صابن", en: "Bath Soap", price: 120, unit: "pcs", quick: true, aliases: ["صابن", "sabun", "soap", "lux", "lifebuoy", "safeguard"] },
-      { id: "c20", ur: "سرف", en: "Surf / Detergent", price: 180, unit: "pkt", quick: true, aliases: ["سرف", "واشنگ پاؤڈر", "surf", "detergent", "ariel", "bonus"] },
-      { id: "c21", ur: "شیمپو", en: "Shampoo", price: 320, unit: "btl", quick: false, aliases: ["شیمپو", "shampoo", "sunsilk", "head shoulders"] },
-      { id: "c22", ur: "ٹوتھ پیسٹ", en: "Toothpaste", price: 190, unit: "pcs", quick: false, aliases: ["ٹوتھ پیسٹ", "پیسٹ", "toothpaste", "colgate", "sensodyne"] },
-      { id: "c23", ur: "بسکٹ", en: "Biscuit", price: 50, unit: "pkt", quick: true, aliases: ["بسکٹ", "بسكٹ", "biscuit", "biscuits", "sooper", "rio"] },
-      { id: "c24", ur: "نوڈلز", en: "Noodles", price: 70, unit: "pkt", quick: false, aliases: ["نوڈلز", "میگی", "noodles", "knorr", "maggi"] },
-      { id: "c25", ur: "بیسن", en: "Gram Flour (Besan)", price: 300, unit: "kg", quick: false, aliases: ["بیسن", "besan", "gram flour"] },
-      { id: "c26", ur: "میدہ", en: "Fine Flour (Maida)", price: 150, unit: "kg", quick: false, aliases: ["میدہ", "maida"] },
-      { id: "c27", ur: "سوجی", en: "Semolina (Sooji)", price: 180, unit: "kg", quick: false, aliases: ["سوجی", "sooji", "suji", "semolina"] },
-      { id: "c28", ur: "آلو", en: "Potatoes", price: 90, unit: "kg", quick: false, aliases: ["آلو", "الو", "aloo", "alu", "potato", "potatoes"] },
-      { id: "c29", ur: "پیاز", en: "Onions", price: 140, unit: "kg", quick: false, aliases: ["پیاز", "pyaz", "piyaz", "onion", "onions"] },
-      { id: "c30", ur: "ٹماٹر", en: "Tomatoes", price: 160, unit: "kg", quick: false, aliases: ["ٹماٹر", "tamatar", "tomato", "tomatoes"] },
-      { id: "c31", ur: "ادرک", en: "Ginger", price: 640, unit: "kg", quick: false, aliases: ["ادرک", "adrak", "ginger"] },
-      { id: "c32", ur: "لہسن", en: "Garlic", price: 560, unit: "kg", quick: false, aliases: ["لہسن", "lehsan", "lahsan", "garlic"] },
-      { id: "c33", ur: "پانی کی بوتل", en: "Water Bottle", price: 90, unit: "btl", quick: false, aliases: ["پانی کی بوتل", "پانی", "water bottle", "water", "pani"] },
-      { id: "c34", ur: "کولڈ ڈرنک", en: "Cold Drink 1.5L", price: 220, unit: "btl", quick: true, aliases: ["کولڈ ڈرنک", "پیپسی", "کوک", "بوتل", "cold drink", "pepsi", "coke", "sprite", "7up"] },
-      { id: "c35", ur: "ٹشو باکس", en: "Tissue Box", price: 180, unit: "box", quick: false, aliases: ["ٹشو باکس", "ٹشو", "tissue", "tissue box"] }
+      // ---- KIRYANA / GROCERY (35 items) ----
+      { id: "c1", cat: "kiryana", ur: "چینی", en: "Sugar", price: 155, unit: "kg", quick: true, aliases: ["چینی", "cheeni", "chini", "sugar"] },
+      { id: "c2", cat: "kiryana", ur: "آٹا", en: "Flour (Atta)", price: 105, unit: "kg", quick: true, aliases: ["آٹا", "اٹا", "atta", "aata", "flour", "chakki atta"] },
+      { id: "c3", cat: "kiryana", ur: "گھی", en: "Banaspati Ghee", price: 540, unit: "kg", quick: true, aliases: ["گھی", "ghee", "banaspati", "dalda"] },
+      { id: "c4", cat: "kiryana", ur: "کوکنگ آئل", en: "Cooking Oil", price: 560, unit: "L", quick: true, aliases: ["کوکنگ آئل", "تیل", "oil", "cooking oil", "tel", "mezan"] },
+      { id: "c5", cat: "kiryana", ur: "دودھ", en: "Milk", price: 220, unit: "L", quick: true, aliases: ["دودھ", "doodh", "dudh", "milk", "olpers", "milk pack"] },
+      { id: "c6", cat: "kiryana", ur: "انڈے", en: "Eggs", price: 360, unit: "dzn", quick: true, aliases: ["انڈے", "انڈہ", "انڈا", "ande", "anda", "eggs", "egg"] },
+      { id: "c7", cat: "kiryana", ur: "چاول باسمتی", en: "Basmati Rice", price: 320, unit: "kg", quick: true, aliases: ["چاول باسمتی", "چاول", "باسمتی", "chawal", "rice", "basmati"] },
+      { id: "c8", cat: "kiryana", ur: "دال مونگ", en: "Daal Moong", price: 360, unit: "kg", quick: true, aliases: ["دال مونگ", "مونگ دال", "مونگ", "daal moong", "dal moong", "moong"] },
+      { id: "c9", cat: "kiryana", ur: "دال چنا", en: "Daal Chana", price: 310, unit: "kg", quick: true, aliases: ["دال چنا", "چنا دال", "daal chana", "dal chana"] },
+      { id: "c10", cat: "kiryana", ur: "دال مسور", en: "Daal Masoor", price: 330, unit: "kg", quick: false, aliases: ["دال مسور", "مسور دال", "daal masoor", "dal masoor", "masoor"] },
+      { id: "c11", cat: "kiryana", ur: "دال ماش", en: "Daal Mash", price: 480, unit: "kg", quick: false, aliases: ["دال ماش", "ماش دال", "daal mash", "dal mash", "mash"] },
+      { id: "c12", cat: "kiryana", ur: "چائے پتی", en: "Tea (Patti)", price: 480, unit: "pkt", quick: true, aliases: ["چائے پتی", "چائے", "پتی", "chai patti", "chai", "patti", "tea", "tapal", "lipton"] },
+      { id: "c13", cat: "kiryana", ur: "بریڈ", en: "Bread", price: 150, unit: "pcs", quick: true, aliases: ["بریڈ", "ڈبل روٹی", "bread", "double roti", "dawn bread"] },
+      { id: "c14", cat: "kiryana", ur: "دہی", en: "Yogurt", price: 240, unit: "kg", quick: false, aliases: ["دہی", "dahi", "yogurt", "curd"] },
+      { id: "c15", cat: "kiryana", ur: "نمک", en: "Salt", price: 60, unit: "pkt", quick: true, aliases: ["نمک", "namak", "salt"] },
+      { id: "c16", cat: "kiryana", ur: "لال مرچ", en: "Red Chilli", price: 180, unit: "pkt", quick: false, aliases: ["لال مرچ", "سرخ مرچ", "مرچ", "lal mirch", "mirch", "chilli"] },
+      { id: "c17", cat: "kiryana", ur: "ہلدی", en: "Turmeric", price: 120, unit: "pkt", quick: false, aliases: ["ہلدی", "haldi", "turmeric"] },
+      { id: "c18", cat: "kiryana", ur: "زیرہ", en: "Cumin (Zeera)", price: 260, unit: "pkt", quick: false, aliases: ["زیرہ", "سفید زیرہ", "zeera", "zira", "cumin"] },
+      { id: "c19", cat: "kiryana", ur: "صابن", en: "Bath Soap", price: 120, unit: "pcs", quick: true, aliases: ["صابن", "sabun", "soap", "lux", "lifebuoy", "safeguard", "dettol"] },
+      { id: "c20", cat: "kiryana", ur: "سرف", en: "Surf / Detergent", price: 180, unit: "pkt", quick: true, aliases: ["سرف", "واشنگ پاؤڈر", "surf", "detergent", "ariel", "bonus"] },
+      { id: "c21", cat: "kiryana", ur: "شیمپو", en: "Shampoo", price: 320, unit: "btl", quick: false, aliases: ["شیمپو", "shampoo", "sunsilk", "head shoulders", "pantene"] },
+      { id: "c22", cat: "kiryana", ur: "ٹوتھ پیسٹ", en: "Toothpaste", price: 190, unit: "pcs", quick: false, aliases: ["ٹوتھ پیسٹ", "پیسٹ", "toothpaste", "colgate", "sensodyne"] },
+      { id: "c23", cat: "kiryana", ur: "بسکٹ", en: "Biscuit", price: 50, unit: "pkt", quick: true, aliases: ["بسکٹ", "بسكٹ", "biscuit", "biscuits", "sooper", "rio"] },
+      { id: "c24", cat: "kiryana", ur: "نوڈلز", en: "Noodles", price: 70, unit: "pkt", quick: false, aliases: ["نوڈلز", "میگی", "noodles", "knorr", "maggi"] },
+      { id: "c25", cat: "kiryana", ur: "بیسن", en: "Gram Flour (Besan)", price: 300, unit: "kg", quick: false, aliases: ["بیسن", "besan", "gram flour"] },
+      { id: "c26", cat: "kiryana", ur: "میدہ", en: "Fine Flour (Maida)", price: 150, unit: "kg", quick: false, aliases: ["میدہ", "maida"] },
+      { id: "c27", cat: "kiryana", ur: "سوجی", en: "Semolina (Sooji)", price: 180, unit: "kg", quick: false, aliases: ["سوجی", "sooji", "suji", "semolina"] },
+      { id: "c28", cat: "kiryana", ur: "آلو", en: "Potatoes", price: 90, unit: "kg", quick: false, aliases: ["آلو", "الو", "aloo", "alu", "potato", "potatoes"] },
+      { id: "c29", cat: "kiryana", ur: "پیاز", en: "Onions", price: 140, unit: "kg", quick: false, aliases: ["پیاز", "pyaz", "piyaz", "onion", "onions"] },
+      { id: "c30", cat: "kiryana", ur: "ٹماٹر", en: "Tomatoes", price: 160, unit: "kg", quick: false, aliases: ["ٹماٹر", "tamatar", "tomato", "tomatoes"] },
+      { id: "c31", cat: "kiryana", ur: "ادرک", en: "Ginger", price: 640, unit: "kg", quick: false, aliases: ["ادرک", "adrak", "ginger"] },
+      { id: "c32", cat: "kiryana", ur: "لہسن", en: "Garlic", price: 560, unit: "kg", quick: false, aliases: ["لہسن", "lehsan", "lahsan", "garlic"] },
+      { id: "c33", cat: "kiryana", ur: "پانی کی بوتل", en: "Water Bottle", price: 90, unit: "btl", quick: false, aliases: ["پانی کی بوتل", "پانی", "water bottle", "water", "pani"] },
+      { id: "c34", cat: "kiryana", ur: "کولڈ ڈرنک", en: "Cold Drink 1.5L", price: 220, unit: "btl", quick: true, aliases: ["کولڈ ڈرنک", "پیپسی", "کوک", "بوتل", "cold drink", "pepsi", "coke", "sprite", "7up"] },
+      { id: "c35", cat: "kiryana", ur: "ٹشو باکس", en: "Tissue Box", price: 180, unit: "box", quick: false, aliases: ["ٹشو باکس", "ٹشو", "tissue", "tissue box"] },
+
+      // ---- PANSAR / HERBS, SPICES & DRY FRUITS (30 items) ----
+      { id: "p1", cat: "pansar", ur: "بادام", en: "Almonds (Badam)", price: 2800, unit: "kg", quick: false, aliases: ["بادام", "بادام گری", "badam", "almonds", "almond"] },
+      { id: "p2", cat: "pansar", ur: "کشمش", en: "Raisins (Kishmish)", price: 900, unit: "kg", quick: false, aliases: ["کشمش", "میوہ", "kishmish", "raisins", "mewa"] },
+      { id: "p3", cat: "pansar", ur: "پستہ", en: "Pistachio (Pista)", price: 3600, unit: "kg", quick: false, aliases: ["پستہ", "pista", "pistachio"] },
+      { id: "p4", cat: "pansar", ur: "کاجو", en: "Cashew (Kaju)", price: 3200, unit: "kg", quick: false, aliases: ["کاجو", "kaju", "cashew"] },
+      { id: "p5", cat: "pansar", ur: "اخروٹ", en: "Walnuts (Akhrot)", price: 1800, unit: "kg", quick: false, aliases: ["اخروٹ", "اخروٹ گری", "akhrot", "walnut", "walnuts"] },
+      { id: "p6", cat: "pansar", ur: "کھجور", en: "Dates (Khajoor)", price: 650, unit: "kg", quick: false, aliases: ["کھجور", "khajoor", "khajur", "dates"] },
+      { id: "p7", cat: "pansar", ur: "انجیر", en: "Dried Figs (Injeer)", price: 2400, unit: "kg", quick: false, aliases: ["انجیر", "injeer", "anjeer", "figs"] },
+      { id: "p8", cat: "pansar", ur: "چارمغز", en: "Four Seeds (Charmagaz)", price: 2200, unit: "kg", quick: false, aliases: ["چارمغز", "چار مغز", "charmagaz", "char maghaz"] },
+      { id: "p9", cat: "pansar", ur: "خشخاش", en: "Poppy Seeds (Khaskhas)", price: 2600, unit: "kg", quick: false, aliases: ["خشخاش", "khashkhash", "khaskhas", "poppy seeds"] },
+      { id: "p10", cat: "pansar", ur: "اسبغول", en: "Ispaghol Husk", price: 280, unit: "pkt", quick: false, aliases: ["اسبغول", "اسپغول", "ispaghol", "isabgol", "psyllium"] },
+      { id: "p11", cat: "pansar", ur: "کلونجی", en: "Kalonji (Black Seed)", price: 1600, unit: "kg", quick: false, aliases: ["کلونجی", "kalonji", "black seed"] },
+      { id: "p12", cat: "pansar", ur: "سونف", en: "Fennel (Saunf)", price: 1200, unit: "kg", quick: false, aliases: ["سونف", "saunf", "sonf", "fennel"] },
+      { id: "p13", cat: "pansar", ur: "اجوائن", en: "Carom Seeds (Ajwain)", price: 1100, unit: "kg", quick: false, aliases: ["اجوائن", "ajwain", "ajwan", "carom"] },
+      { id: "p14", cat: "pansar", ur: "سبز الائچی", en: "Green Cardamom", price: 6500, unit: "kg", quick: false, aliases: ["سبز الائچی", "چھوٹی الائچی", "الائچی", "elaichi", "ilaichi", "cardamom", "green cardamom"] },
+      { id: "p15", cat: "pansar", ur: "بڑی الائچی", en: "Black Cardamom", price: 4200, unit: "kg", quick: false, aliases: ["بڑی الائچی", "کالی الائچی", "bari elaichi", "black cardamom"] },
+      { id: "p16", cat: "pansar", ur: "دارچینی", en: "Cinnamon (Darchini)", price: 1800, unit: "kg", quick: false, aliases: ["دارچینی", "darchini", "cinnamon"] },
+      { id: "p17", cat: "pansar", ur: "لونگ", en: "Cloves (Laung)", price: 3800, unit: "kg", quick: false, aliases: ["لونگ", "laung", "long", "cloves", "clove"] },
+      { id: "p18", cat: "pansar", ur: "کالی مرچ", en: "Black Pepper", price: 2400, unit: "kg", quick: false, aliases: ["کالی مرچ", "kali mirch", "black pepper"] },
+      { id: "p19", cat: "pansar", ur: "گرم مصالحہ", en: "Garam Masala", price: 2200, unit: "kg", quick: false, aliases: ["گرم مصالحہ", "گرم مسالہ", "garam masala"] },
+      { id: "p20", cat: "pansar", ur: "سوکھا دھنیا", en: "Coriander Seeds", price: 700, unit: "kg", quick: false, aliases: ["سوکھا دھنیا", "دھنیا", "ثابت دھنیا", "dhaniya", "dhania", "coriander"] },
+      { id: "p21", cat: "pansar", ur: "میتھی دانہ", en: "Fenugreek Seeds", price: 650, unit: "kg", quick: false, aliases: ["میتھی دانہ", "میتھرے", "methi dana", "methre", "fenugreek"] },
+      { id: "p22", cat: "pansar", ur: "ملٹھی", en: "Licorice (Mulethi)", price: 900, unit: "kg", quick: false, aliases: ["ملٹھی", "ملیٹھی", "mulethi", "licorice"] },
+      { id: "p23", cat: "pansar", ur: "گوند کتیرا", en: "Gond Katira", price: 1800, unit: "kg", quick: false, aliases: ["گوند کتیرا", "گوند", "gond katira", "gond"] },
+      { id: "p24", cat: "pansar", ur: "تخم ملنگا", en: "Basil Seeds (Tukh Malanga)", price: 1400, unit: "kg", quick: false, aliases: ["تخم ملنگا", "تخملنگا", "tukh malanga", "basil seeds", "chia"] },
+      { id: "p25", cat: "pansar", ur: "شہد", en: "Honey (Shahad)", price: 1600, unit: "kg", quick: false, aliases: ["شہد", "خالص شہد", "shahad", "shehad", "honey"] },
+      { id: "p26", cat: "pansar", ur: "تیز پتہ", en: "Bay Leaf (Tez Patta)", price: 1200, unit: "kg", quick: false, aliases: ["تیز پتہ", "tez patta", "bay leaf"] },
+      { id: "p27", cat: "pansar", ur: "جائفل", en: "Nutmeg (Jaifal)", price: 2800, unit: "kg", quick: false, aliases: ["جائفل", "jaifal", "nutmeg"] },
+      { id: "p28", cat: "pansar", ur: "جاوتری", en: "Mace (Javitri)", price: 4500, unit: "kg", quick: false, aliases: ["جاوتری", "javitri", "mace"] },
+      { id: "p29", cat: "pansar", ur: "بادیان خطائی", en: "Star Anise", price: 2400, unit: "kg", quick: false, aliases: ["بادیان خطائی", "بادیان", "badian", "star anise"] },
+      { id: "p30", cat: "pansar", ur: "سونٹھ", en: "Dry Ginger (Sonth)", price: 1400, unit: "kg", quick: false, aliases: ["سونٹھ", "سنڈھ", "sonth", "dry ginger"] },
+
+      // ---- COSMETICS & PERSONAL CARE (25 items) ----
+      { id: "m1", cat: "cosmetic", ur: "فیس واش", en: "Face Wash", price: 450, unit: "pcs", quick: false, aliases: ["فیس واش", "face wash", "facewash", "garnier", "ponds"] },
+      { id: "m2", cat: "cosmetic", ur: "بیوٹی کریم", en: "Beauty Cream", price: 280, unit: "pcs", quick: false, aliases: ["بیوٹی کریم", "وائٹننگ کریم", "کریم", "کریم ڈبی", "fair lovely", "cream", "beauty cream", "faiza", "golden pearl"] },
+      { id: "m3", cat: "cosmetic", ur: "کولڈ کریم", en: "Cold Cream", price: 320, unit: "pcs", quick: false, aliases: ["کولڈ کریم", "cold cream", "nivea", "tibbet snow", "tibet"] },
+      { id: "m4", cat: "cosmetic", ur: "باڈی لوشن", en: "Body Lotion", price: 420, unit: "btl", quick: false, aliases: ["باڈی لوشن", "لوشن", "lotion", "body lotion", "vaseline lotion"] },
+      { id: "m5", cat: "cosmetic", ur: "ویسلین", en: "Vaseline Jelly", price: 180, unit: "pcs", quick: false, aliases: ["ویسلین", "پیٹرولیم جیلی", "vaseline", "petroleum jelly"] },
+      { id: "m6", cat: "cosmetic", ur: "ہیئر آئل", en: "Hair Oil", price: 350, unit: "btl", quick: false, aliases: ["ہیئر آئل", "بالوں کا تیل", "سر کا تیل", "آملہ تیل", "بادام تیل", "hair oil", "amla", "mustard oil", "sarso oil"] },
+      { id: "m7", cat: "cosmetic", ur: "مہندی کون", en: "Mehndi Cone / Henna", price: 80, unit: "pcs", quick: false, aliases: ["مہندی کون", "مہندی", "حنا", "mehndi", "mehandi", "henna"] },
+      { id: "m8", cat: "cosmetic", ur: "سرمہ", en: "Surma / Kohl", price: 150, unit: "pcs", quick: false, aliases: ["سرمہ", "surma", "kohl", "hashmi surma"] },
+      { id: "m9", cat: "cosmetic", ur: "عرق گلاب", en: "Rose Water (Arq-e-Gulab)", price: 120, unit: "btl", quick: false, aliases: ["عرق گلاب", "گلاب عرق", "گلاب جل", "arq e gulab", "rose water", "gulab"] },
+      { id: "m10", cat: "cosmetic", ur: "ٹیلکم پاؤڈر", en: "Talcum Powder", price: 220, unit: "pcs", quick: false, aliases: ["ٹیلکم پاؤڈر", "پاؤڈر", "talcum powder", "powder", "tibbet"] },
+      { id: "m11", cat: "cosmetic", ur: "باڈی سپرے", en: "Body Spray / Perfume", price: 480, unit: "btl", quick: false, aliases: ["باڈی سپرے", "پرفیوم", "عطر", "body spray", "perfume", "itar", "attar", "fog"] },
+      { id: "m12", cat: "cosmetic", ur: "ہینڈ واش", en: "Hand Wash", price: 320, unit: "btl", quick: false, aliases: ["ہینڈ واش", "hand wash", "handwash", "dettol hand wash"] },
+      { id: "m13", cat: "cosmetic", ur: "فیس پاؤڈر", en: "Face Powder / Compact", price: 350, unit: "pcs", quick: false, aliases: ["فیس پاؤڈر", "کمپیکٹ", "face powder", "compact"] },
+      { id: "m14", cat: "cosmetic", ur: "لپ اسٹک", en: "Lipstick / Lip Balm", price: 250, unit: "pcs", quick: false, aliases: ["لپ اسٹک", "لپ بام", "لپ گلاس", "lipstick", "lip balm"] },
+      { id: "m15", cat: "cosmetic", ur: "نیل پالش", en: "Nail Polish", price: 150, unit: "btl", quick: false, aliases: ["نیل پالش", "nail polish", "nail color"] },
+      { id: "m16", cat: "cosmetic", ur: "کاجل", en: "Kajal / Eyeliner", price: 220, unit: "pcs", quick: false, aliases: ["کاجل", "آئی لائنر", "kajal", "eyeliner"] },
+      { id: "m17", cat: "cosmetic", ur: "بلیچ کریم", en: "Bleach Cream", price: 160, unit: "pkt", quick: false, aliases: ["بلیچ کریم", "بلیچ", "bleach", "bleach cream"] },
+      { id: "m18", cat: "cosmetic", ur: "شیونگ کریم", en: "Shaving Cream / Foam", price: 280, unit: "pcs", quick: false, aliases: ["شیونگ کریم", "شیونگ فوم", "shaving cream", "shaving foam"] },
+      { id: "m19", cat: "cosmetic", ur: "ریزر / بلیڈ", en: "Razor / Blade", price: 120, unit: "pcs", quick: false, aliases: ["ریزر", "بلیڈ", "razor", "blade", "gillette", "treet"] },
+      { id: "m20", cat: "cosmetic", ur: "ہیئر کنڈیشنر", en: "Hair Conditioner", price: 380, unit: "btl", quick: false, aliases: ["ہیئر کنڈیشنر", "کنڈیشنر", "conditioner"] },
+      { id: "m21", cat: "cosmetic", ur: "ہیئر کلر", en: "Hair Color", price: 220, unit: "pkt", quick: false, aliases: ["ہیئر کلر", "بالوں کا رنگ", "hair color", "hair colour", "olivia"] },
+      { id: "m22", cat: "cosmetic", ur: "ہیئر جیل", en: "Hair Gel", price: 240, unit: "pcs", quick: false, aliases: ["ہیئر جیل", "جیل", "hair gel", "gel"] },
+      { id: "m23", cat: "cosmetic", ur: "بیبی پاؤڈر", en: "Baby Powder / Oil", price: 340, unit: "pcs", quick: false, aliases: ["بیبی پاؤڈر", "بیبی آئل", "baby powder", "baby oil", "johnson"] },
+      { id: "m24", cat: "cosmetic", ur: "ٹوتھ برش", en: "Toothbrush", price: 100, unit: "pcs", quick: false, aliases: ["ٹوتھ برش", "برش", "toothbrush", "brush"] },
+      { id: "m25", cat: "cosmetic", ur: "برتن صابن", en: "Dishwash Bar / Liquid", price: 90, unit: "pcs", quick: false, aliases: ["برتن صابن", "برتن دھونے والا", "dishwash", "vim", "lemon max", "max bar"] }
     ];
 
     const DEFAULT_SETTINGS = {
@@ -2090,7 +2196,7 @@
        ========================================================= */
     const STORE_KEYS = {
       settings: "ep_grocery_settings_v3",
-      catalog: "ep_grocery_catalog_v1",
+      catalog: "ep_grocery_catalog_v2",
       bills: "ep_grocery_bills_v1",
       held: "ep_grocery_held_v1",
       counter: "ep_grocery_counter_v1"
@@ -2109,14 +2215,36 @@
       try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
     }
 
+    // Safely load catalog and merge any user-edited v1 items with newly added Pansar & Cosmetic items
+    function loadMergedCatalog() {
+      const v2 = loadJSON(STORE_KEYS.catalog, null);
+      if (Array.isArray(v2) && v2.length) return v2;
+      const base = JSON.parse(JSON.stringify(DEFAULT_CATALOG));
+      const v1 = loadJSON("ep_grocery_catalog_v1", null);
+      if (Array.isArray(v1) && v1.length) {
+        const map = new Map(base.map(x => [x.id, x]));
+        for (const old of v1) {
+          if (map.has(old.id)) {
+            map.set(old.id, { ...map.get(old.id), ...old, cat: old.cat || map.get(old.id).cat });
+          } else {
+            map.set(old.id, { ...old, cat: old.cat || "kiryana" });
+          }
+        }
+        saveJSON(STORE_KEYS.catalog, Array.from(map.values()));
+        return Array.from(map.values());
+      }
+      return base;
+    }
+
     let state = {
       lang: "ur",
       settings: Object.assign({}, DEFAULT_SETTINGS, loadJSON(STORE_KEYS.settings, {})),
-      catalog: loadJSON(STORE_KEYS.catalog, null) || JSON.parse(JSON.stringify(DEFAULT_CATALOG)),
+      catalog: loadMergedCatalog(),
       bills: loadJSON(STORE_KEYS.bills, null) || createSampleBills(),
       held: loadJSON(STORE_KEYS.held, []),
       counter: Number(loadJSON(STORE_KEYS.counter, 1003)),
       histFilter: "all",
+      catFilter: "all",
       draft: {
         billNo: null,
         customerName: "",
@@ -2248,6 +2376,8 @@
     const UNIT_ALIASES = [
       { unit: "kg", words: ["کلوگرام", "کلو", "kilogram", "kilos", "kilo", "kg", "kgs"] },
       { unit: "g", words: ["گرام", "grams", "gram", "gm", "gms", "g"] },
+      { unit: "tola", words: ["تولہ", "تولے", "tola", "tolas"] },
+      { unit: "masha", words: ["ماشہ", "ماشے", "masha", "mashas"] },
       { unit: "L", words: ["لیٹر", "لٹر", "liters", "liter", "litres", "litre", "ltr", "l"] },
       { unit: "ml", words: ["ملی لیٹر", "ملی", "ml"] },
       { unit: "dzn", words: ["درجن", "dozens", "dozen", "dzn", "doz"] },
@@ -2258,8 +2388,10 @@
       { unit: "pcs", words: ["عدد", "دانے", "دانہ", "پیس", "pieces", "piece", "pcs", "pc", "dana", "adad"] }
     ];
 
-    const PRICE_MARKERS = new Set(["روپے", "روپہ", "روپیہ", "rs", "rs.", "rupee", "rupees", "rupay", "rupy", "pkr", "والا", "والی", "والے", "wala", "wali", "walay", "rate", "ریٹ", "بھاؤ", "bhao"]);
-    const FILLER_WORDS = new Set(["کی", "کا", "کے", "میں", "ایک عدد", "اور", "ki", "ka", "ke", "of", "rupees", "rupay", "rupy", "rs", "pkr"]);
+    const PRICE_MARKERS = new Set(["روپے", "روپہ", "روپیہ", "rs", "rs.", "rupee", "rupees", "rupay", "rupy", "pkr", "والا", "والی", "والے", "wala", "wali", "walay", "rate", "ریٹ", "بھاؤ", "bhao", "ٹوٹل", "کل", "total", "kul"]);
+    const TOTAL_MARKERS = new Set(["ٹوٹل", "کل", "بنے", "ہوئے", "بنتے", "مجموعی", "total", "kul", "bane", "hue", "rupay", "rupy", "rupee", "rupees", "روپے", "روپیہ", "روپہ", "rs", "rs.", "pkr"]);
+    const UNIT_RATE_MARKERS = new Set(["فی", "ریٹ", "بھاؤ", "rate", "bhao", "per", "each", "fi"]);
+    const FILLER_WORDS = new Set(["کی", "کا", "کے", "میں", "ایک عدد", "اور", "بنے", "ہوئے", "بنتے", "ٹوٹل", "کل", "فی", "والا", "والی", "والے", "ki", "ka", "ke", "of", "rupees", "rupay", "rupy", "rs", "pkr", "total", "kul", "per", "each"]);
 
     function normalizeVoiceText(raw) {
       let s = String(raw || "");
@@ -2427,16 +2559,20 @@
         // Check money-first pattern: e.g. "200 روپے کی چینی" or "100 ka doodh"
         let amountOnly = null;
         const priceIdx = tokens.findIndex(tk => tk.type === "word" && PRICE_MARKERS.has(tk.raw.toLowerCase()));
+        const hasTotalKeyword = tokens.some(tk => tk.type === "word" && TOTAL_MARKERS.has(tk.raw.toLowerCase()));
+        const hasUnitRateKeyword = tokens.some(tk => tk.type === "word" && UNIT_RATE_MARKERS.has(tk.raw.toLowerCase()));
+        const hasPossessiveKe = tokens.some(tk => tk.type === "word" && (tk.raw === "کے" || tk.raw === "کی" || tk.raw === "کا" || tk.raw.toLowerCase() === "ke" || tk.raw.toLowerCase() === "ki" || tk.raw.toLowerCase() === "ka"));
 
         let qty = null;
         let unit = null;
-        let rate = null;
+        let spokenAmount = null;
+        let rawGramQty = null;
         const nameWords = [];
 
         if (priceIdx > 0 && tokens[priceIdx - 1].type === "num" && tokens[priceIdx - 1].val >= 10) {
-          // Determine if this number appears before the item name (money-based purchase)
           const wordsBefore = tokens.slice(0, priceIdx - 1).filter(tk => tk.type === "word" && !FILLER_WORDS.has(tk.raw.toLowerCase()) && !detectUnit(tk.raw));
-          if (wordsBefore.length === 0) {
+          const hasUnitBefore = tokens.slice(0, priceIdx).some(tk => tk.type === "word" && detectUnit(tk.raw) !== null);
+          if (wordsBefore.length === 0 && !hasUnitBefore) {
             amountOnly = tokens[priceIdx - 1].val;
             for (let k = priceIdx + 1; k < tokens.length; k++) {
               const tk = tokens[k];
@@ -2457,41 +2593,39 @@
             }
             const lw = tk.raw.toLowerCase();
             const u = detectUnit(lw);
-            if (u && !unit) {
-              unit = u;
+            if (u) {
+              if (!unit) unit = u;
               continue;
             }
-            if (PRICE_MARKERS.has(lw) || FILLER_WORDS.has(lw)) {
+            if (PRICE_MARKERS.has(lw) || TOTAL_MARKERS.has(lw) || UNIT_RATE_MARKERS.has(lw) || FILLER_WORDS.has(lw)) {
               continue;
             }
             nameWords.push(tk.raw);
           }
 
-          // Smart assignment of numbers to qty vs rate
           if (nums.length === 1) {
             const n = nums[0];
             if (n.val >= 25 && !unit && n.idx === tokens.length - 1) {
-              // e.g. "cheeni 160" -> qty 1, rate 160
               qty = 1;
-              rate = n.val;
-            } else if (n.val >= 50 && unit === "g") {
-              // e.g. "500 gram daal" -> 0.5 kg
+              spokenAmount = n.val;
+            } else if (n.val >= 20 && unit === "g") {
+              rawGramQty = n.val;
               qty = Number((n.val / 1000).toFixed(3));
               unit = "kg";
             } else {
               qty = n.val;
             }
           } else if (nums.length >= 2) {
-            // Usually: [qty, rate] or [itemName, qty, rate]
             let qNum = nums[0].val;
-            let rNum = nums[nums.length - 1].val;
-            // If unit is grams and qty is >= 50, convert to kg
-            if (unit === "g" && qNum >= 50) {
-              qNum = Number((qNum / 1000).toFixed(3));
-              unit = "kg";
+            let aNum = nums[nums.length - 1].val;
+            if (unit === "g" && qNum >= 20) {
+              rawGramQty = qNum;
+              qty = qNum;
+              spokenAmount = aNum;
+            } else {
+              qty = qNum;
+              spokenAmount = aNum;
             }
-            qty = qNum;
-            rate = rNum;
           }
         }
 
@@ -2499,11 +2633,19 @@
         if (!rawName) continue;
 
         const match = findCatalogMatch(rawName);
-        const finalName = match ? (state.lang === "ur" ? match.item.ur : match.item.en) : rawName;
+        // Preserve full spoken brand/descriptor (e.g. "کشمیر گھی" stays "کشمیر گھی", never stripped to "گھی"!)
+        let finalName = rawName;
+        if (match) {
+          const isExact = match.score === 100;
+          const isSingleWord = rawName.split(/\s+/).length === 1;
+          const isRoman = /^[a-z0-9\s.\-]+$/i.test(rawName);
+          if (isExact || (isSingleWord && isRoman && state.lang === "ur")) {
+            finalName = state.lang === "ur" ? match.item.ur : match.item.en;
+          }
+        }
         const finalUnit = unit || (match ? match.item.unit : "pcs");
 
         if (amountOnly !== null) {
-          // User asked for Rs X worth of item
           if (match && match.item.price > 0) {
             const calcQty = Number((amountOnly / match.item.price).toFixed(2));
             parsed.push({
@@ -2511,7 +2653,8 @@
               qty: calcQty,
               unit: match.item.unit,
               rate: match.item.price,
-              total: Math.round(amountOnly)
+              total: Math.round(amountOnly),
+              priceMode: "total"
             });
           } else {
             parsed.push({
@@ -2519,18 +2662,70 @@
               qty: 1,
               unit: "pcs",
               rate: amountOnly,
-              total: Math.round(amountOnly)
+              total: Math.round(amountOnly),
+              priceMode: "total"
             });
           }
+        } else if (rawGramQty !== null && spokenAmount !== null) {
+          // e.g. "50 گرام بادام 180" -> "بادام (50 گرام)" | 1 pkt x 180 = 180
+          const gLabel = state.lang === "ur" ? `${rawGramQty} گرام` : `${rawGramQty}g`;
+          parsed.push({
+            name: `${finalName} (${gLabel})`,
+            qty: 1,
+            unit: "pkt",
+            rate: Math.round(spokenAmount),
+            total: Math.round(spokenAmount),
+            priceMode: "total"
+          });
         } else {
           const finalQty = qty !== null && qty > 0 ? qty : 1;
-          const finalRate = rate !== null ? rate : (match ? match.item.price : 0);
+          let priceMode = "rate";
+          let finalRate = 0;
+          let finalTotal = 0;
+
+          if (spokenAmount !== null) {
+            // Decide whether spokenAmount is TOTAL price or PER-UNIT rate
+            let treatAsTotal = false;
+            if (finalQty > 1) {
+              if (hasUnitRateKeyword) {
+                treatAsTotal = false;
+              } else if (hasTotalKeyword) {
+                // e.g. "5 کلو کشمیر گھی کے 2500 روپے" or "ٹوٹل 2500"
+                treatAsTotal = true;
+              } else if (match && match.item.price > 0) {
+                // Smart sanity check against catalog rate (even if user didn't say "ٹوٹل")
+                const expectedTotal = finalQty * match.item.price;
+                const distToTotal = Math.abs(spokenAmount - expectedTotal) / expectedTotal;
+                const distToRate = Math.abs(spokenAmount - match.item.price) / match.item.price;
+                if (distToTotal < 0.4 && distToTotal < distToRate) {
+                  treatAsTotal = true;
+                }
+              } else if (hasPossessiveKe && spokenAmount >= 100) {
+                treatAsTotal = true;
+              }
+            }
+
+            if (treatAsTotal) {
+              priceMode = "total";
+              finalTotal = Math.round(spokenAmount);
+              finalRate = Number((finalTotal / finalQty).toFixed(2));
+            } else {
+              priceMode = "rate";
+              finalRate = spokenAmount;
+              finalTotal = Math.round(finalQty * finalRate);
+            }
+          } else {
+            finalRate = match ? match.item.price : 0;
+            finalTotal = Math.round(finalQty * finalRate);
+          }
+
           parsed.push({
             name: finalName,
             qty: finalQty,
             unit: finalUnit,
             rate: finalRate,
-            total: Math.round(finalQty * finalRate)
+            total: finalTotal,
+            priceMode
           });
         }
       }
@@ -2539,16 +2734,18 @@
     }
 
     /* =========================================================
-       5. SPEECH RECOGNITION
+       5. SPEECH RECOGNITION (FAST CONTINUOUS MODE)
        ========================================================= */
     let recognition = null;
     let isListening = false;
+    let wantListening = false;
+    let restartTimer = null;
 
     function initSpeech() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) return null;
       const rec = new SR();
-      rec.continuous = false;
+      rec.continuous = true;
       rec.interimResults = true;
       rec.maxAlternatives = 1;
 
@@ -2556,19 +2753,27 @@
         isListening = true;
         document.getElementById("mic-btn").classList.add("listening");
         document.getElementById("live-banner").classList.add("show");
-        document.getElementById("voice-status-text").textContent = t("voice_listening");
-        document.getElementById("live-transcript").textContent = "...";
+        document.getElementById("voice-status-text").textContent = state.lang === "ur"
+          ? "مسلسل سن رہا ہے... رکے بغیر بولتے جائیں (بند کرنے کے لیے مائیک دبائیں)"
+          : "Listening continuously... keep speaking (tap mic to stop)";
       };
 
       rec.onresult = (e) => {
         let interim = "";
         let finalText = "";
         for (let i = e.resultIndex; i < e.results.length; i++) {
-          const txt = e.results[i][0].transcript;
-          if (e.results[i].isFinal) finalText += txt + " ";
-          else interim += txt;
+          const res = e.results[i];
+          const txt = res[0] ? res[0].transcript : "";
+          if (res.isFinal) {
+            finalText += txt + " ";
+          } else {
+            interim += txt;
+          }
         }
-        document.getElementById("live-transcript").textContent = (finalText || interim || "...");
+        const liveEl = document.getElementById("live-transcript");
+        if (interim || finalText) {
+          liveEl.textContent = (finalText + interim).trim();
+        }
         if (finalText.trim()) {
           document.getElementById("voice-text-input").value = finalText.trim();
           addItemsFromText(finalText.trim());
@@ -2576,16 +2781,39 @@
       };
 
       rec.onerror = (e) => {
-        stopListeningUI();
-        if (e.error === "not-allowed") {
-          showToast(state.lang === "ur" ? "مائیک کی اجازت دیں (Chrome settings)" : "Please allow microphone permission");
-        } else if (e.error !== "no-speech" && e.error !== "aborted") {
-          showToast(state.lang === "ur" ? `آواز سننے میں خرابی: ${e.error}` : `Speech error: ${e.error}`);
+        if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+          wantListening = false;
+          stopListeningUI();
+          showToast(state.lang === "ur"
+            ? "مائیک بند ہے: Chrome میں لنک کے ساتھ آئیکون دبا کر Microphone کو Allow کریں"
+            : "Mic blocked: tap site icon beside URL and Allow Microphone");
+          return;
         }
+        if (e.error === "audio-capture") {
+          wantListening = false;
+          stopListeningUI();
+          showToast(state.lang === "ur" ? "موبائل مائیک دستیاب نہیں" : "Microphone not found");
+          return;
+        }
+        // On no-speech/network blip while wantListening, let onend silently restart!
       };
 
       rec.onend = () => {
-        stopListeningUI();
+        isListening = false;
+        if (wantListening) {
+          clearTimeout(restartTimer);
+          restartTimer = setTimeout(() => {
+            if (!wantListening) return;
+            try {
+              rec.lang = document.getElementById("voice-lang").value || "ur-PK";
+              rec.start();
+            } catch {
+              stopListeningUI();
+            }
+          }, 120);
+        } else {
+          stopListeningUI();
+        }
       };
 
       return rec;
@@ -2593,6 +2821,8 @@
 
     function stopListeningUI() {
       isListening = false;
+      wantListening = false;
+      clearTimeout(restartTimer);
       document.getElementById("mic-btn").classList.remove("listening");
       document.getElementById("live-banner").classList.remove("show");
       document.getElementById("voice-status-text").textContent = t("voice_hint");
@@ -2605,11 +2835,16 @@
         document.getElementById("voice-text-input").focus();
         return;
       }
-      if (isListening) {
-        recognition.stop();
+      if (wantListening || isListening) {
+        wantListening = false;
+        clearTimeout(restartTimer);
+        try { recognition.stop(); } catch {}
+        stopListeningUI();
         return;
       }
+      wantListening = true;
       recognition.lang = document.getElementById("voice-lang").value || "ur-PK";
+      document.getElementById("live-transcript").textContent = "...";
       try {
         recognition.start();
       } catch {
@@ -3339,6 +3574,8 @@
       } else {
         list.innerHTML = state.draft.items.map((it, idx) => {
           const isFlash = flashIds.includes(it.id);
+          const isTotalMode = it.priceMode === "total";
+          const displayVal = isTotalMode ? Math.round(it.total) : Math.round(it.rate);
           const unitOpts = Object.keys(UNIT_LABELS).map(u => `<option value="${u}" ${u === it.unit ? "selected" : ""}>${esc(unitLabel(u))}</option>`).join("");
           return `
             <div class="bill-row ${isFlash ? "flash" : ""}" data-id="${it.id}">
@@ -3354,9 +3591,11 @@
                     <button type="button" class="qty-step" data-step="1">+</button>
                     <select data-field="unit">${unitOpts}</select>
                   </div>
-                  <span class="times-x">×</span>
+                  <button type="button" class="mode-toggle-btn ${isTotalMode ? "is-total" : ""}" data-toggle-mode="1" title="Switch Rate / Total">
+                    ${isTotalMode ? (state.lang === "ur" ? "= ٹوٹل" : "= Total") : (state.lang === "ur" ? "× ریٹ" : "× Rate")}
+                  </button>
                   <div class="mini-box">
-                    <input type="number" step="1" min="0" class="mono rate-input" value="${Math.round(it.rate)}" data-field="rate" />
+                    <input type="number" step="1" min="0" class="mono rate-input" value="${displayVal}" data-field="rate" />
                   </div>
                 </div>
               </div>
@@ -3380,15 +3619,39 @@
           });
           rowEl.querySelector('[data-field="qty"]').addEventListener("input", (e) => {
             it.qty = Math.max(0, parseFloat(e.target.value) || 0);
-            it.total = Math.round(it.qty * it.rate);
+            if (it.priceMode === "total") {
+              it.rate = it.qty > 0 ? Number((it.total / it.qty).toFixed(2)) : 0;
+            } else {
+              it.total = Math.round(it.qty * it.rate);
+            }
             rowEl.querySelector(".row-total").textContent = fmtMoney(it.total);
             updateTotalsAndReceipt();
           });
           rowEl.querySelector('[data-field="rate"]').addEventListener("input", (e) => {
-            it.rate = Math.max(0, parseFloat(e.target.value) || 0);
-            it.total = Math.round(it.qty * it.rate);
+            const val = Math.max(0, parseFloat(e.target.value) || 0);
+            if (it.priceMode === "total") {
+              it.total = Math.round(val);
+              it.rate = it.qty > 0 ? Number((it.total / it.qty).toFixed(2)) : val;
+            } else {
+              it.rate = val;
+              it.total = Math.round(it.qty * it.rate);
+            }
             rowEl.querySelector(".row-total").textContent = fmtMoney(it.total);
             updateTotalsAndReceipt();
+          });
+          rowEl.querySelector('[data-toggle-mode="1"]').addEventListener("click", () => {
+            // Flip the entered box value cleanly between per-unit rate and fixed total
+            const entered = Math.max(0, parseFloat(rowEl.querySelector('[data-field="rate"]').value) || 0);
+            if (it.priceMode === "total") {
+              it.priceMode = "rate";
+              it.rate = entered;
+              it.total = Math.round(it.qty * it.rate);
+            } else {
+              it.priceMode = "total";
+              it.total = Math.round(entered);
+              it.rate = it.qty > 0 ? Number((it.total / it.qty).toFixed(2)) : entered;
+            }
+            renderBill([it.id]);
           });
           rowEl.querySelector('[data-field="unit"]').addEventListener("change", (e) => {
             it.unit = e.target.value;
@@ -3399,7 +3662,11 @@
               const delta = Number(sb.dataset.step);
               const next = Math.max(0.25, Number((Number(it.qty) + delta).toFixed(2)));
               it.qty = next;
-              it.total = Math.round(it.qty * it.rate);
+              if (it.priceMode === "total") {
+                it.rate = it.qty > 0 ? Number((it.total / it.qty).toFixed(2)) : 0;
+              } else {
+                it.total = Math.round(it.qty * it.rate);
+              }
               renderBill();
             });
           });
@@ -3595,20 +3862,42 @@
       renderHistory();
     };
 
+    function updateCatalogFilterLabels() {
+      const counts = { all: state.catalog.length, kiryana: 0, pansar: 0, cosmetic: 0 };
+      for (const it of state.catalog) {
+        const c = it.cat || "kiryana";
+        if (counts[c] !== undefined) counts[c]++;
+      }
+      const isUr = state.lang === "ur";
+      const elAll = document.getElementById("cf-all");
+      if (elAll) elAll.textContent = `${isUr ? "سب" : "All"} (${counts.all})`;
+      const elK = document.getElementById("cf-kiryana");
+      if (elK) elK.textContent = `${isUr ? "کریانہ" : "Grocery"} (${counts.kiryana})`;
+      const elP = document.getElementById("cf-pansar");
+      if (elP) elP.textContent = `${isUr ? "پنسار" : "Pansar"} (${counts.pansar})`;
+      const elC = document.getElementById("cf-cosmetic");
+      if (elC) elC.textContent = `${isUr ? "کاسمیٹک" : "Cosmetics"} (${counts.cosmetic})`;
+    }
+
     function renderCatalog() {
+      updateCatalogFilterLabels();
       const q = (document.getElementById("cat-search").value || "").toLowerCase().trim();
+      const flt = state.catFilter || "all";
       const filtered = state.catalog.filter(it => {
+        if (flt !== "all" && (it.cat || "kiryana") !== flt) return false;
         if (!q) return true;
         return it.ur.toLowerCase().includes(q)
           || it.en.toLowerCase().includes(q)
           || (it.aliases || []).some(a => a.toLowerCase().includes(q));
       });
       const el = document.getElementById("catalog-grid");
-      el.innerHTML = filtered.map(it => `
+      el.innerHTML = filtered.map(it => {
+        const catObj = CAT_LABELS[it.cat || "kiryana"] || CAT_LABELS.kiryana;
+        return `
         <div class="cat-card">
           <div style="min-width:0;">
             <div class="cat-name">${esc(state.lang === "ur" ? it.ur : it.en)}</div>
-            <div class="cat-meta">${esc(state.lang === "ur" ? it.en : it.ur)} • ${esc(unitLabel(it.unit))}</div>
+            <div class="cat-meta">${esc(state.lang === "ur" ? it.en : it.ur)} • ${esc(unitLabel(it.unit))} • ${esc(state.lang === "ur" ? catObj.ur : catObj.en)}</div>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <span class="cat-price mono">${fmtMoney(it.price)}</span>
@@ -3617,7 +3906,8 @@
             </button>
           </div>
         </div>
-      `).join("");
+      `;
+      }).join("");
     }
 
     window.openEditCatalog = function(id) {
@@ -3629,6 +3919,7 @@
       document.getElementById("c-name-en").value = it.en;
       document.getElementById("c-price").value = it.price;
       document.getElementById("c-unit").value = it.unit;
+      document.getElementById("c-cat").value = it.cat || "kiryana";
       document.getElementById("c-aliases").value = (it.aliases || []).join(", ");
       document.getElementById("c-delete-btn").style.display = "inline-flex";
       document.getElementById("cat-modal").classList.add("open");
@@ -3798,12 +4089,20 @@
       });
     });
 
-    // Catalog Modal
+    // Catalog Modal & Category Filters
     document.getElementById("cat-search").addEventListener("input", renderCatalog);
+    document.querySelectorAll("#cat-filters .pay-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.catFilter = btn.dataset.cat;
+        document.querySelectorAll("#cat-filters .pay-pill").forEach(p => p.classList.toggle("active", p === btn));
+        renderCatalog();
+      });
+    });
     document.getElementById("btn-open-add-cat").addEventListener("click", () => {
       document.getElementById("cat-modal-title").textContent = state.lang === "ur" ? "نیا آئٹم شامل کریں" : "Add New Item";
       document.getElementById("c-id").value = "";
       document.getElementById("cat-form").reset();
+      document.getElementById("c-cat").value = state.catFilter === "all" ? "kiryana" : state.catFilter;
       document.getElementById("c-delete-btn").style.display = "none";
       document.getElementById("cat-modal").classList.add("open");
     });
@@ -3813,6 +4112,7 @@
       const id = document.getElementById("c-id").value;
       const obj = {
         id: id || "c-" + Date.now(),
+        cat: document.getElementById("c-cat").value || "kiryana",
         ur: document.getElementById("c-name-ur").value.trim(),
         en: document.getElementById("c-name-en").value.trim(),
         price: Math.max(0, Math.round(Number(document.getElementById("c-price").value) || 0)),
