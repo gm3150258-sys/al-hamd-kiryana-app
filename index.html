@@ -2696,7 +2696,7 @@
             && !FILLER_WORDS.has(nextLw);
 
           // Split on num+unit only if we ALREADY saw a number/unit on the current item (so "لال مرچ 100 گرام 100" stays together!)
-          if ((isNumUnit && seenWord && seenNum && !lastWasPriceWord) || isNumNewItem || isBareUnitStart) {
+          if ((isNumUnit && seenWord && seenNum) || isNumNewItem || isBareUnitStart) {
             pass1.push(tokens.slice(start, i));
             start = i;
             seenWord = false;
