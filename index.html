@@ -1512,8 +1512,8 @@
             </div>
           </div>
 
-          <!-- Quick Tap Items -->
-          <div class="card card-pad">
+          <!-- Quick Tap Items hidden in no-inventory billing mode -->
+          <div class="card card-pad" id="quick-items-card" hidden>
             <div class="section-head">
               <h3 class="section-title">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
@@ -2678,7 +2678,6 @@
           const isNumUnit = tk.type === "num" && next && next.type === "word" && detectUnit(next.raw) !== null;
           const isNumNewItem = tk.type === "num"
             && seenWord
-            && !lastWasPriceWord
             && !prevIsRateMarker
             && !prevIsPossessive
             && tk.val < 50
@@ -2878,18 +2877,9 @@
             if (finalQty > 1) {
               if (hasUnitRateKeyword) {
                 treatAsTotal = false;
-              } else if (hasTotalKeyword) {
-                // e.g. "5 کلو کشمیر گھی کے 2500 روپے" or "ٹوٹل 2500"
-                treatAsTotal = true;
-              } else if (match && match.item.price > 0) {
-                // Smart sanity check against catalog rate (even if user didn't say "ٹوٹل")
-                const expectedTotal = finalQty * match.item.price;
-                const distToTotal = Math.abs(spokenAmount - expectedTotal) / expectedTotal;
-                const distToRate = Math.abs(spokenAmount - match.item.price) / match.item.price;
-                if (distToTotal < 0.4 && distToTotal < distToRate) {
-                  treatAsTotal = true;
-                }
-              } else if (hasPossessiveKe && spokenAmount >= 100) {
+              } else if (hasTotalKeyword || spokenAmount > 0) {
+                // In no-inventory billing, an amount after a multi-unit quantity
+                // is treated as that item's total unless a per-unit-rate word was spoken.
                 treatAsTotal = true;
               }
             }
@@ -2904,8 +2894,9 @@
               finalTotal = Math.round(finalQty * finalRate);
             }
           } else {
-            finalRate = match ? match.item.price : 0;
-            finalTotal = Math.round(finalQty * finalRate);
+            // Never reuse a saved catalog price in a new bill.
+            finalRate = 0;
+            finalTotal = 0;
           }
 
           parsed.push({
@@ -4205,7 +4196,8 @@
       const rate = Math.max(0, parseFloat(document.getElementById("m-rate").value) || 0);
       if (!name) return;
       const match = findCatalogMatch(name);
-      const finalRate = rate > 0 ? rate : (match ? match.item.price : 0);
+      // Never silently reuse a saved catalog price when the rate is blank.
+      const finalRate = rate;
       const unit = match ? match.item.unit : "pcs";
       const id = "i-" + Date.now();
       state.draft.items.push({ id, name, qty, unit, rate: finalRate, total: Math.round(qty * finalRate) });
