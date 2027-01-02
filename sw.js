@@ -1,4 +1,4 @@
-const CACHE_NAME = "alhamd-kiryana-v5";
+const CACHE_NAME = "alhamd-kiryana-v6";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (event) => {

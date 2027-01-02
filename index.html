@@ -2409,6 +2409,11 @@
       "excel", "matic", "supreme", "premium", "gold", "blue", "white", "red", "black", "desi", "irani", "american", "super", "power", "fresh"
     ]);
 
+    const CHATTER_WORDS = new Set([
+      "یار", "اچھا", "اوکے", "ٹھیک", "ہیلو", "ہلو", "چلو", "ذرا", "سنو", "دیکھو", "ابھی", "ہاں", "جی", "نہیں", "بس", "بھائی", "بھیا", "صاحب",
+      "yaar", "yar", "acha", "accha", "ok", "okay", "hello", "chalo", "zara", "suno", "dekho", "abhi", "haan", "han", "jee", "nahi", "bas"
+    ]);
+
     function stripVoiceCommands(s) {
       return s
         .replace(/(بل\s*کر\s*دیں|بل\s*کر\s*دو|بل\s*بنا\s*دیں|بل\s*بنا\s*دو|بل\s*تیار\s*کریں|بل\s*تیار\s*کر\s*دیں|ٹوٹل\s*کر\s*دیں|ٹوٹل\s*کر\s*دو|حساب\s*کر\s*دیں|bill\s*kar\s*dein|bill\s*kar\s*do|bill\s*bana\s*do|bill\s*bana\s*dein|total\s*kar\s*do)/gi, " ")
@@ -2427,6 +2432,8 @@
       s = s.replace(/(^|\s)ایٹم(?=\s|$)/g, "$1آئٹم");
       s = s.replace(/لائف\s*بھائی/g, "لائف بوائے");
       s = s.replace(/بونڈز\s*(فیس|کریم|پاؤڈر)/g, "پونڈز $1");
+      // Put a clean space between digits and glued Urdu units (e.g. "100گرام" -> "100 گرام")
+      s = s.replace(/(\d+(?:\.\d+)?)(کلوگرام|کلو|گرام|لیٹر|لٹر|پیکٹ|درجن|بوتل|تولہ|ماشہ|عدد)/g, "$1 $2");
       // Unstick glued Urdu unit prefixes e.g. "کلودال" -> "کلو دال", "گرامبادام" -> "گرام بادام"
       s = s.replace(/(^|\s)(کلوگرام|کلو|گرام|لیٹر|لٹر|پیکٹ|درجن|بوتل|تولہ|ماشہ|عدد)(?=[\u0600-\u06FF])/g, "$1$2 ");
       // Normalize commas & punctuation
@@ -2656,6 +2663,7 @@
         const pass1 = [];
         let start = 0;
         let seenWord = false;
+        let seenNum = false;
         let lastWasPriceWord = false;
 
         for (let i = 0; i < tokens.length; i++) {
@@ -2688,14 +2696,18 @@
             && !PRICE_MARKERS.has(nextLw)
             && !FILLER_WORDS.has(nextLw);
 
-          if ((isNumUnit && seenWord && !lastWasPriceWord) || isNumNewItem || isBareUnitStart) {
+          // Split on num+unit only if we ALREADY saw a number/unit on the current item (so "لال مرچ 100 گرام 100" stays together!)
+          if ((isNumUnit && seenWord && seenNum && !lastWasPriceWord) || isNumNewItem || isBareUnitStart) {
             pass1.push(tokens.slice(start, i));
             start = i;
             seenWord = false;
+            seenNum = false;
             lastWasPriceWord = false;
           }
 
-          if (tk.type === "word") {
+          if (tk.type === "num") {
+            seenNum = true;
+          } else if (tk.type === "word") {
             const lw = tk.raw.toLowerCase();
             if (PRICE_MARKERS.has(lw) || TOTAL_MARKERS.has(lw)) {
               lastWasPriceWord = true;
@@ -2739,15 +2751,23 @@
         const nameWords = [];
 
         if (priceIdx > 0 && tokens[priceIdx - 1].type === "num" && tokens[priceIdx - 1].val >= 10) {
-          const wordsBefore = tokens.slice(0, priceIdx - 1).filter(tk => tk.type === "word" && !FILLER_WORDS.has(tk.raw.toLowerCase()) && !detectUnit(tk.raw));
+          const wordsBefore = tokens.slice(0, priceIdx - 1).filter(tk => tk.type === "word" && !FILLER_WORDS.has(tk.raw.toLowerCase()) && !CHATTER_WORDS.has(tk.raw.toLowerCase()) && !detectUnit(tk.raw));
           const hasUnitBefore = tokens.slice(0, priceIdx).some(tk => tk.type === "word" && detectUnit(tk.raw) !== null);
           if (wordsBefore.length === 0 && !hasUnitBefore) {
             amountOnly = tokens[priceIdx - 1].val;
             for (let k = priceIdx + 1; k < tokens.length; k++) {
               const tk = tokens[k];
-              if (tk.type === "word" && !FILLER_WORDS.has(tk.raw.toLowerCase()) && !PRICE_MARKERS.has(tk.raw.toLowerCase())) {
-                nameWords.push(tk.raw);
+              if (tk.type !== "word") continue;
+              const lw = tk.raw.toLowerCase();
+              const u = detectUnit(lw);
+              if (u) {
+                if (!unit) unit = u;
+                continue;
               }
+              if (FILLER_WORDS.has(lw) || PRICE_MARKERS.has(lw) || TOTAL_MARKERS.has(lw) || UNIT_RATE_MARKERS.has(lw) || CHATTER_WORDS.has(lw)) {
+                continue;
+              }
+              nameWords.push(tk.raw);
             }
           }
         }
@@ -2766,7 +2786,7 @@
               if (!unit) unit = u;
               continue;
             }
-            if (PRICE_MARKERS.has(lw) || TOTAL_MARKERS.has(lw) || UNIT_RATE_MARKERS.has(lw) || FILLER_WORDS.has(lw)) {
+            if (PRICE_MARKERS.has(lw) || TOTAL_MARKERS.has(lw) || UNIT_RATE_MARKERS.has(lw) || FILLER_WORDS.has(lw) || CHATTER_WORDS.has(lw)) {
               continue;
             }
             nameWords.push(tk.raw);
@@ -2798,6 +2818,14 @@
           }
         }
 
+        // Final defensive cleanup: strip any stray unit or chatter words from edges of item name
+        while (nameWords.length && (detectUnit(nameWords[0].toLowerCase()) || CHATTER_WORDS.has(nameWords[0].toLowerCase()))) {
+          nameWords.shift();
+        }
+        while (nameWords.length && CHATTER_WORDS.has(nameWords[nameWords.length - 1].toLowerCase())) {
+          nameWords.pop();
+        }
+
         const rawName = nameWords.join(" ").trim();
         if (!rawName) continue;
 
@@ -2815,26 +2843,18 @@
         const finalUnit = unit || (match ? match.item.unit : "pcs");
 
         if (amountOnly !== null) {
-          if (match && match.item.price > 0) {
-            const calcQty = Number((amountOnly / match.item.price).toFixed(2));
-            parsed.push({
-              name: finalName,
-              qty: calcQty,
-              unit: match.item.unit,
-              rate: match.item.price,
-              total: Math.round(amountOnly),
-              priceMode: "total"
-            });
-          } else {
-            parsed.push({
-              name: finalName,
-              qty: 1,
-              unit: "pcs",
-              rate: amountOnly,
-              total: Math.round(amountOnly),
-              priceMode: "total"
-            });
-          }
+          // ALWAYS keep clean qty = 1 for rupee-based / per-kg spoken purchases:
+          // - "3000 روپے کلو وائٹل چائے" -> 1 kg x 3000 = Rs 3,000 (NOT 1.62!)
+          // - "1750 روپے کلو سرف ایکسل"  -> 1 kg x 1750 = Rs 1,750 (NOT 2.82!)
+          // - "100 روپے کی الائچی"       -> 1 pkt x 100 = Rs 100   (NOT 0.02!)
+          parsed.push({
+            name: finalName,
+            qty: 1,
+            unit: unit || "pkt",
+            rate: Math.round(amountOnly),
+            total: Math.round(amountOnly),
+            priceMode: "total"
+          });
         } else if (rawGramQty !== null && spokenAmount !== null) {
           // e.g. "50 گرام بادام 180" -> "بادام (50 گرام)" | 1 pkt x 180 = 180
           const gLabel = state.lang === "ur" ? `${rawGramQty} گرام` : `${rawGramQty}g`;
@@ -3869,7 +3889,7 @@
 
       const paper = document.getElementById("receipt-preview");
       paper.classList.toggle("w80", String(state.settings.paperWidth) === "80");
-      document.getElementById("rc-width-badge").textContent = `v5 • ${state.settings.paperWidth}mm`;
+      document.getElementById("rc-width-badge").textContent = `v6 • ${state.settings.paperWidth}mm`;
       paper.innerHTML = buildReceiptHTML(currentDraftAsBill());
     }
 
