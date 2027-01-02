@@ -2955,8 +2955,9 @@
           liveEl.textContent = (finalText + interim).trim();
         }
         if (finalText.trim()) {
-          document.getElementById("voice-text-input").value = finalText.trim();
-          addItemsFromText(finalText.trim());
+          // Keep speech editable so nearby/background voices are not billed automatically.
+          const input = document.getElementById("voice-text-input");
+          input.value = [input.value.trim(), finalText.trim()].filter(Boolean).join(" ");
         }
       };
 
