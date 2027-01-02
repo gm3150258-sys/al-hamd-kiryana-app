@@ -1029,6 +1029,16 @@
       flex-shrink: 0;
       display: block;
     }
+    .rc-subline {
+      direction: ltr !important;
+      unicode-bidi: isolate !important;
+      display: inline-flex;
+      flex-direction: row !important;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      color: #444;
+    }
     .rc-divider { border-top: 1px dashed #333; margin: 8px 0; }
     .rc-divider-double { border-top: 2px solid #111; margin: 8px 0; }
     .rc-kv { display: flex; justify-content: space-between; font-size: 0.75rem; margin: 2px 0; }
@@ -2393,14 +2403,30 @@
     const UNIT_RATE_MARKERS = new Set(["فی", "ریٹ", "بھاؤ", "rate", "bhao", "per", "each", "fi"]);
     const FILLER_WORDS = new Set(["کی", "کا", "کے", "میں", "ایک عدد", "اور", "بنے", "ہوئے", "بنتے", "ٹوٹل", "کل", "فی", "والا", "والی", "والے", "ki", "ka", "ke", "of", "rupees", "rupay", "rupy", "rs", "pkr", "total", "kul", "per", "each"]);
 
+    const TRAILING_BRAND_WORDS = new Set([
+      "ایکسل", "میٹک", "سپریم", "پریمیم", "باسمتی", "سپر", "گولڈ", "بلو", "وائٹ", "ریڈ", "بلیک",
+      "گری", "امریکن", "ایرانی", "دیسی", "خالص", "چھوٹا", "بڑا", "پاور", "فریش", "لاسٹ", "ریفل",
+      "excel", "matic", "supreme", "premium", "gold", "blue", "white", "red", "black", "desi", "irani", "american", "super", "power", "fresh"
+    ]);
+
+    function stripVoiceCommands(s) {
+      return s
+        .replace(/(بل\s*کر\s*دیں|بل\s*کر\s*دو|بل\s*بنا\s*دیں|بل\s*بنا\s*دو|بل\s*تیار\s*کریں|بل\s*تیار\s*کر\s*دیں|ٹوٹل\s*کر\s*دیں|ٹوٹل\s*کر\s*دو|حساب\s*کر\s*دیں|bill\s*kar\s*dein|bill\s*kar\s*do|bill\s*bana\s*do|bill\s*bana\s*dein|total\s*kar\s*do)/gi, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
     function normalizeVoiceText(raw) {
       let s = String(raw || "");
       // Convert Urdu/Arabic digits to ASCII
       s = s.replace(/[۰-۹٠-٩]/g, ch => URDU_DIGITS[ch] || ch);
       // Normalize Arabic/Urdu variants & common Google Urdu STT spellings
       s = s.replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/ۃ/g, "ہ");
+      s = stripVoiceCommands(s);
       s = s.replace(/(^|\s)ائل(?=\s|$)/g, "$1آئل");
       s = s.replace(/(^|\s)ایٹم(?=\s|$)/g, "$1آئٹم");
+      s = s.replace(/لائف\s*بھائی/g, "لائف بوائے");
+      s = s.replace(/بونڈز\s*(فیس|کریم|پاؤڈر)/g, "پونڈز $1");
       // Unstick glued Urdu unit prefixes e.g. "کلودال" -> "کلو دال", "گرامبادام" -> "گرام بادام"
       s = s.replace(/(^|\s)(کلوگرام|کلو|گرام|لیٹر|لٹر|پیکٹ|درجن|بوتل|تولہ|ماشہ|عدد)(?=[\u0600-\u06FF])/g, "$1$2 ");
       // Normalize commas & punctuation
@@ -2435,12 +2461,10 @@
       let i = 0;
       while (i < tokens.length) {
         const tok = tokens[i].toLowerCase();
-        // Compound: e.g., "aik sau pachas" or "do sau bees"
         const v1 = parseSingleNumberToken(tok);
         if (v1 !== null) {
           let total = v1;
           let j = i + 1;
-          // Check "sau" / "hundred"
           if (j < tokens.length && (tokens[j].toLowerCase() === "سو" || tokens[j].toLowerCase() === "sau" || tokens[j].toLowerCase() === "hundred")) {
             total = (v1 || 1) * 100;
             j++;
@@ -2455,7 +2479,6 @@
             i = j;
             continue;
           }
-          // Check "hazar" / "thousand"
           if (j < tokens.length && (tokens[j].toLowerCase() === "ہزار" || tokens[j].toLowerCase() === "hazar" || tokens[j].toLowerCase() === "hazaar" || tokens[j].toLowerCase() === "thousand")) {
             total = (v1 || 1) * 1000;
             j++;
@@ -2521,10 +2544,106 @@
       return best ? { item: best, score: bestScore } : null;
     }
 
+    // Build sorted catalog alias word-arrays for greedy multi-item splitting
+    function getCatalogAliasPatterns() {
+      const patterns = [];
+      const seen = new Set();
+      for (const item of state.catalog) {
+        const cands = [item.ur, item.en, ...(item.aliases || [])];
+        for (const c of cands) {
+          const clean = String(c || "").toLowerCase().trim().replace(/\s+/g, " ");
+          if (!clean || clean.length < 2 || seen.has(clean)) continue;
+          const parts = clean.split(" ");
+          // Skip overly generic single words that often serve as brands/descriptors
+          if (parts.length === 1 && (parts[0] === "پیس" || parts[0] === "بوتل" || parts[0] === "تیل" || parts[0] === "کریم" || parts[0] === "پاؤڈر" || parts[0] === "oil" || parts[0] === "cream")) {
+            continue;
+          }
+          seen.add(clean);
+          patterns.push({ parts, item });
+        }
+      }
+      // Longest phrase first so "دال مونگ" / "ہیئر آئل" / "فیس واش" beat shorter sub-words
+      patterns.sort((a, b) => b.parts.length - a.parts.length || b.parts.join(" ").length - a.parts.join(" ").length);
+      return patterns;
+    }
+
+    // Split a single segment containing MULTIPLE catalog items with NO numbers/commas between them!
+    // Example: ["10","کلو","چینی","کشمیر","گھی","وائٹل","چائے","سرف","ایکسل"]
+    //   -> [["10","کلو","چینی"], ["کشمیر","گھی"], ["وائٹل","چائے"], ["سرف","ایکسل"]]
+    function splitByCatalogMatches(tokens) {
+      const patterns = getCatalogAliasPatterns();
+      const matches = [];
+      let i = 0;
+
+      while (i < tokens.length) {
+        if (tokens[i].type !== "word") { i++; continue; }
+        let hit = null;
+        for (const pat of patterns) {
+          const plen = pat.parts.length;
+          if (i + plen > tokens.length) continue;
+          let ok = true;
+          for (let k = 0; k < plen; k++) {
+            const tk = tokens[i + k];
+            if (tk.type !== "word" || tk.raw.toLowerCase() !== pat.parts[k]) {
+              ok = false;
+              break;
+            }
+          }
+          if (ok) {
+            hit = { start: i, end: i + plen, item: pat.item };
+            break;
+          }
+        }
+        if (hit) {
+          matches.push(hit);
+          i = hit.end;
+        } else {
+          i++;
+        }
+      }
+
+      // Only split when 2+ distinct catalog items appear inside the same segment
+      if (matches.length < 2) return [tokens];
+
+      const out = [];
+      let segStart = 0;
+      for (let m = 0; m < matches.length; m++) {
+        const cur = matches[m];
+        let segEnd = cur.end;
+
+        // Attach known trailing brand/qualifier words (e.g. "ایکسل" after "سرف", "گری امریکن" after "بادام")
+        while (segEnd < tokens.length) {
+          const nxt = tokens[segEnd];
+          if (m + 1 < matches.length && segEnd >= matches[m + 1].start) break;
+          if (nxt.type === "word" && TRAILING_BRAND_WORDS.has(nxt.raw.toLowerCase())) {
+            segEnd++;
+            continue;
+          }
+          // Attach trailing price/rate tokens ONLY on the very last item
+          if (m === matches.length - 1) {
+            segEnd = tokens.length;
+            break;
+          }
+          break;
+        }
+
+        // Include leading brand words / qty+unit between previous item's end and this item's start
+        out.push(tokens.slice(segStart, segEnd));
+        segStart = segEnd;
+      }
+
+      if (segStart < tokens.length) {
+        if (out.length) out[out.length - 1] = out[out.length - 1].concat(tokens.slice(segStart));
+        else out.push(tokens.slice(segStart));
+      }
+
+      return out.filter(arr => arr.length > 0);
+    }
+
     // Split a single comma-less run like:
     // "2 kilo cheeni 1 kilo atta 1 dozen ande"
     // "1 kilo kashmir oil 2 ponds face wash"
-    // "double steam chawal kilo daal moong"
+    // "10 kilo cheeni kashmir ghee vital chai surf excel"
     function splitUnpunctuatedSegments(normText) {
       const rough = normText.split(/[,\n]+/).map(s => s.trim()).filter(Boolean);
       const segments = [];
@@ -2533,6 +2652,8 @@
         const rawTokens = chunk.split(/\s+/).filter(Boolean);
         const tokens = wordsToNumbers(rawTokens);
 
+        // Pass 1: split on number/unit item boundaries
+        const pass1 = [];
         let start = 0;
         let seenWord = false;
         let lastWasPriceWord = false;
@@ -2547,7 +2668,6 @@
           const nextLw = next && next.type === "word" ? next.raw.toLowerCase() : "";
 
           const isNumUnit = tk.type === "num" && next && next.type === "word" && detectUnit(next.raw) !== null;
-          // New item starting with bare count + product word (e.g. "2 پونڈز فیس واش" after "کشمیر آئل")
           const isNumNewItem = tk.type === "num"
             && seenWord
             && !lastWasPriceWord
@@ -2559,7 +2679,6 @@
             && !TOTAL_MARKERS.has(nextLw)
             && !UNIT_RATE_MARKERS.has(nextLw)
             && !FILLER_WORDS.has(nextLw);
-          // New item starting with bare unit word without preceding number (e.g. "چاول کلو دال مونگ")
           const isBareUnitStart = tk.type === "word"
             && detectUnit(tk.raw) !== null
             && seenWord
@@ -2570,7 +2689,7 @@
             && !FILLER_WORDS.has(nextLw);
 
           if ((isNumUnit && seenWord && !lastWasPriceWord) || isNumNewItem || isBareUnitStart) {
-            segments.push(tokens.slice(start, i));
+            pass1.push(tokens.slice(start, i));
             start = i;
             seenWord = false;
             lastWasPriceWord = false;
@@ -2586,7 +2705,14 @@
             }
           }
         }
-        segments.push(tokens.slice(start));
+        pass1.push(tokens.slice(start));
+
+        // Pass 2: split any chunk that still packs multiple catalog items with no commas/numbers!
+        for (const seg of pass1) {
+          if (!seg.length) continue;
+          const sub = splitByCatalogMatches(seg);
+          for (const s of sub) segments.push(s);
+        }
       }
       return segments.filter(arr => arr.length > 0);
     }
@@ -3519,7 +3645,7 @@
             <tr>
               <td>
                 <div style="font-weight:700;">${esc(it.name)}</div>
-                <div style="font-size:0.71rem; color:#444; direction:ltr; unicode-bidi:isolate; display:inline-flex; gap:3px; align-items:center;"><span class="mono">${fmtQty(it.qty)}</span><span>${esc(unitLabel(it.unit))}</span><span>×</span><span class="mono">${Math.round(it.rate)}</span></div>
+                <div class="rc-subline" dir="ltr"><span class="mono">${fmtQty(it.qty)}</span><span>${esc(unitLabel(it.unit))}</span><span>×</span><span class="mono">${Math.round(it.rate)}</span></div>
               </td>
               <td class="mono" style="font-weight:700;">${Math.round(it.total)}</td>
             </tr>`).join("")
@@ -3743,7 +3869,7 @@
 
       const paper = document.getElementById("receipt-preview");
       paper.classList.toggle("w80", String(state.settings.paperWidth) === "80");
-      document.getElementById("rc-width-badge").textContent = `${state.settings.paperWidth}mm`;
+      document.getElementById("rc-width-badge").textContent = `v5 • ${state.settings.paperWidth}mm`;
       paper.innerHTML = buildReceiptHTML(currentDraftAsBill());
     }
 
