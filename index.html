@@ -2877,10 +2877,9 @@
             if (finalQty > 1) {
               if (hasUnitRateKeyword) {
                 treatAsTotal = false;
-              } else if (hasTotalKeyword) {
-                // e.g. "5 کلو کشمیر گھی کے 2500 روپے" or "ٹوٹل 2500"
-                treatAsTotal = true;
-              } else if (hasPossessiveKe && spokenAmount >= 100) {
+              } else if (hasTotalKeyword || spokenAmount > 0) {
+                // In no-inventory billing, an amount after a multi-unit quantity
+                // is treated as that item's total unless a per-unit-rate word was spoken.
                 treatAsTotal = true;
               }
             }
